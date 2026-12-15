@@ -1,0 +1,40 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "rooms": {
+      "$code": {
+        ".read": "auth != null",
+        ".write": "auth != null && $code.matches(/^[0-9]{4}$/) && (!data.exists() || data.child('created').val() < now - 86400000)",
+        ".validate": "newData.child('sid').isString() && newData.child('sid').val().length <= 30 && (newData.child('mode').val() == 'short' || newData.child('mode').val() == 'full') && (newData.child('diff').val() == 'hard' || newData.child('diff').val() == 'normal') && newData.child('host').val() == auth.uid && newData.child('created').val() == now",
+        "$other": { ".validate": "$other == 'sid' || $other == 'mode' || $other == 'diff' || $other == 'host' || $other == 'created'" }
+      }
+    },
+    "roomPlayers": {
+      "$sid": {
+        ".read": "auth != null",
+        "$uid": {
+          ".write": "auth != null && auth.uid == $uid",
+          ".validate": "newData.child('name').isString() && newData.child('name').val().length <= 8 && newData.child('score').isNumber() && newData.child('day').isNumber() && newData.child('status').isString() && newData.child('status').val().length <= 4 && newData.child('t').val() == now",
+          "$f": { ".validate": "!newData.isString() || newData.val().length <= 12" }
+        }
+      }
+    },
+    "fame": {
+      ".read": true,
+      "$diff": {
+        ".indexOn": ["score"],
+        "$id": {
+          ".write": "auth != null && !data.exists() && ($diff == 'hard' || $diff == 'normal')",
+          ".validate": "newData.child('name').isString() && newData.child('name').val().length <= 8 && newData.child('score').isNumber() && newData.child('score').val() <= 1000",
+          "$f": { ".validate": "!newData.isString() || newData.val().length <= 12" }
+        }
+      }
+    },
+    "games": {
+      "$id": {
+        ".write": "auth != null && !data.exists() && newData.child('uid').val() == auth.uid"
+      }
+    }
+  }
+}
