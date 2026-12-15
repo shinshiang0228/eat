@@ -66,7 +66,7 @@ a.nm{color:var(--blue);cursor:pointer;text-decoration:underline}
 <div id="gate" class="center"><h2>管理者登入</h2><p>只有指定的 Google 帳號可以看後台資料。</p><button class="btn red" id="login">用 Google 登入</button><p class="note" id="gmsg"></p></div>
 <div class="wrap" id="app" hidden>
  <nav id="nav">
-  <button data-p="ov" class="on">📊 總覽</button><button data-p="gm">📋 遊戲紀錄</button><button data-p="pl">🧑‍🎓 玩家分析</button><button data-p="rm">🏠 房間紀錄</button><button data-p="fm">🏆 名人堂管理</button><button data-p="ex">⬇️ 匯出報表</button>
+  <button data-p="ov" class="on">📊 總覽</button><button data-p="gm">📋 遊戲紀錄</button><button data-p="pl">🧑‍🎓 玩家分析</button><button data-p="rm">🏠 房間紀錄</button><button data-p="fm">🏆 名人堂管理</button><button data-p="ph">🖼️ 照片管理</button><button data-p="ex">⬇️ 匯出報表</button>
  </nav>
  <main id="main"></main>
 </div>
@@ -74,8 +74,8 @@ a.nm{color:var(--blue);cursor:pointer;text-decoration:underline}
 <script type="module">
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js';
 import {getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,signOut,onAuthStateChanged,connectAuthEmulator,signInWithCredential} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js';
-import {getDatabase,ref,get,remove,query,orderByChild,limitToLast,connectDatabaseEmulator} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js';
-window.FB={initializeApp,getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,signOut,onAuthStateChanged,connectAuthEmulator,signInWithCredential,getDatabase,ref,get,remove,query,orderByChild,limitToLast,connectDatabaseEmulator};
+import {getDatabase,ref,get,remove,update,serverTimestamp,query,orderByChild,limitToLast,connectDatabaseEmulator} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js';
+window.FB={initializeApp,getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,signOut,onAuthStateChanged,connectAuthEmulator,signInWithCredential,getDatabase,ref,get,remove,update,serverTimestamp,query,orderByChild,limitToLast,connectDatabaseEmulator};
 </script>
 <script type="module">
 (()=>{
@@ -111,7 +111,7 @@ async function load(){
   $('gate').hidden=true;$('app').hidden=false;$('gmsg').textContent='';show(PAGE)
  }catch(e){$('gate').hidden=false;$('app').hidden=true;$('gmsg').textContent=e&&/permission/i.test(e.code||e.message||'')?'這個帳號沒有後台權限。請改用指定的 Google 帳號登入。':'讀取失敗：'+(e.code||e.message)}}
 document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>show(b.dataset.p));
-function show(p){PAGE=p;document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.p===p));({ov,gm,pl,rm,fm,ex})[p]()}
+function show(p){PAGE=p;document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.p===p));({ov,gm,pl,rm,fm,ph,ex})[p]()}
 /* ---------- 總覽 ---------- */
 function ov(){
  const today=twDay(Date.now()),fin=ROWS.filter(r=>r.res!=='中途放棄'),todayN=GAMES.filter(g=>twDay(N(g.t))===today).length;
@@ -198,6 +198,15 @@ function rm(){const a=rooms();$('main').innerHTML=`<h2>房間紀錄</h2><p class
 function fm(){const L=[];['hard','normal'].forEach(k=>Object.entries(FAME[k]).forEach(([id,v])=>L.push({k,id,...v})));L.sort((a,b)=>(a.k>b.k?1:-1)||N(b.score)-N(a.score));
  $('main').innerHTML=`<h2>名人堂管理</h2><p class="note" style="margin-bottom:10px">這裡是新網站寫進 Firebase 的名人堂紀錄。刪除後就不會再出現在名人堂（無法復原）。舊網站的名人堂紀錄是寫在網頁裡的，不在這裡。</p><div class="tw"><table><thead><tr><th>難度</th><th>名字</th><th>稱號</th><th class="n">分數</th><th class="n">總資產</th><th>模式</th><th>時間</th><th></th></tr></thead><tbody>${L.map(r=>`<tr><td>${r.k==='hard'?'困難':'普通'}</td><td>${esc(r.name)}</td><td>${esc(r.title)}</td><td class="n">${N(r.score)}</td><td class="n">${fmt(r.assets)}</td><td>${esc(r.mode)}</td><td>${tw(N(r.t))}</td><td><button class="btn" data-k="${r.k}" data-id="${esc(r.id)}">刪除</button></td></tr>`).join('')||'<tr><td colspan="8">還沒有紀錄</td></tr>'}</tbody></table></div>`;
  document.querySelectorAll('button[data-id]').forEach(b=>b.onclick=async()=>{const r=L.find(x=>x.id===b.dataset.id);if(!confirm(`確定要把「${r.name}」${r.score} 分從名人堂刪除嗎？刪除後無法復原。`))return;b.disabled=true;try{await FB.remove(FB.ref(db,'fame/'+b.dataset.k+'/'+b.dataset.id));delete FAME[b.dataset.k][b.dataset.id];fm()}catch(e){b.disabled=false;alert('刪除失敗：'+(e.code||e.message))}})}
+/* ---------- 照片管理 ---------- */
+const okPh=s=>typeof s==='string'&&s.length<=8000&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(s);
+function ph(){const L=[];['hard','normal'].forEach(k=>Object.entries(FAME[k]).forEach(([id,v])=>{if(v&&okPh(v.photo))L.push({w:'名人堂・'+(k==='hard'?'困難':'普通'),name:v.name,t:N(v.t),photo:v.photo,path:'fame/'+k+'/'+id,kind:'f'})}));
+ Object.entries(RP).forEach(([sid,o])=>Object.entries(o||{}).forEach(([uid,v])=>{if(v&&okPh(v.photo)){const code=(Object.entries(ROOMS).find(([c,r])=>r&&r.sid===sid)||['？'])[0];L.push({w:'房間 '+code,name:v.name,t:N(v.t),photo:v.photo,path:'roomPlayers/'+sid+'/'+uid,kind:'r'})}}));
+ L.sort((a,b)=>b.t-a.t);
+ $('main').innerHTML=`<h2>照片管理</h2><p class="note" style="margin-bottom:12px">玩家上傳的大頭貼。看到不適當的照片按「刪除照片」，只會刪掉照片，成績會留著（無法復原）。共 ${L.length} 張。</p><div class="grid">${L.map((r,i)=>`<div class="kpi" style="text-align:center"><img src="${r.photo}" alt="" style="width:96px;height:96px;border-radius:50%;object-fit:cover;border:2px solid var(--line)"><b style="font-size:16px">${esc(r.name)}</b><i>${esc(r.w)}・${tw(r.t)}</i><br><button class="btn" data-i="${i}" style="margin-top:8px">刪除照片</button></div>`).join('')||'<p class="note">還沒有人上傳照片。</p>'}</div>`;
+ document.querySelectorAll('button[data-i]').forEach(b=>b.onclick=async()=>{const r=L[+b.dataset.i];if(!confirm(`確定要刪除「${r.name}」的照片嗎？刪除後無法復原。`))return;b.disabled=true;
+  try{if(r.kind==='f')await FB.remove(FB.ref(db,r.path+'/photo'));else await FB.update(FB.ref(db,r.path),{photo:null,t:FB.serverTimestamp()});
+   const p=r.path.split('/');if(r.kind==='f'){delete FAME[p[1]][p[2]].photo}else{delete RP[p[1]][p[2]].photo}ph()}catch(e){b.disabled=false;alert('刪除失敗：'+(e.code||e.message))}})}
 /* ---------- 匯出報表 ---------- */
 function ex(){$('main').innerHTML=`<h2>匯出報表</h2><p class="note" style="margin-bottom:12px">檔案是 CSV 格式，直接用 Excel 打開就可以，中文不會亂碼。</p><div class="grid">
  <div class="kpi"><small>每一位玩家每一場的完整紀錄</small><b style="font-size:18px">遊戲紀錄</b><button class="btn" id="e1" style="margin-top:8px">下載（${ROWS.length} 筆）</button></div>
