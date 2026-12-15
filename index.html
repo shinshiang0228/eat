@@ -1106,7 +1106,7 @@ function seeDoctor(){
  afterStart()}
 const insCost=()=>G&&G.days>7?1000:300;
 function insure(yes){const p=P();p.ins=yes;if(yes){const ic=insCost();p.money-=ic;p.spend.保險+=ic;log(`買了學生平安保險 −${fmt(ic)} 元（${G.days} 天），生病醫藥費減半`)}else log('這個月不買保險');if(p.skip){p.skip=false;p.happy=3;log('心情太差，今天躺平不抽卡（幸福感回到 3）');gate(3)}else gate(2)}
-function gate(next){const p=P();if(G.players.length===1&&p.money<=0&&!hasPos(p)){p.over=true;sfx('broke');log('錢用光了⋯單人模式直接結束');return nextTurn()}if(p.money<needEat(p)&&hasPos(p)){G.phase=7;G.after=next;log(`錢不夠吃飯（至少要 ${fmt(needEat(p))} 元），要先強制平倉股票（只拿 75%）`)}else G.phase=next;render()}
+function gate(next){const p=P();if(G.players.length===1&&p.money<=0&&!hasPos(p)){p.over=true;sfx('broke');log('錢用光了⋯單人模式直接結束');return nextTurn()}if(p.money<needEat(p)&&hasPos(p)){G.phase=7;G.after=next;log(`錢不夠吃飯（至少要 ${fmt(needEat(p))} 元），要先強制平倉股票（只拿 80%）`)}else G.phase=next;render()}
 let AC=null,SND=true;try{SND=localStorage.getItem('mdSound')!=='off'}catch(e){}
 function ac(){if(!SND)return null;try{if(!AC){const A=window.AudioContext||window.webkitAudioContext;if(!A)return null;AC=new A()}if(AC.state==='suspended')AC.resume()}catch(e){return null}return AC}
 function tone(f,at,d,type,vol,f2){const a=ac();if(!a)return;const t=a.currentTime+at,o=a.createOscillator(),g=a.createGain();o.type=type||'triangle';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol||.06,t+.015);g.gain.exponentialRampToValueAtTime(0.0001,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d+.05)}
@@ -1481,12 +1481,12 @@ function render(){
  const drawing=G.phase===2&&!G.card;[['pEv','ev',EVENTS],['pFa','fa',FATES]].forEach(([id,t,arr])=>{const lk=pileLocked(p,t);$(id).disabled=!drawing||lk;$(id).dataset.n=lk&&drawing?'連抽 2 天了':arr.filter(c=>!c.multi||alive()>1).length+' 張'});
  const c=G.card;
  {const tr=G.phase===2&&!G.card,sl=tr||G.phase===7;
-  $('mkHint').textContent=tr?'抽卡前可以買賣':G.phase===7?'強制平倉湊飯錢（只拿 75%）':'大家看到同一個價格';
+  $('mkHint').textContent=tr?'抽卡前可以買賣':G.phase===7?'強制平倉湊飯錢（只拿 80%）':'大家看到同一個價格';
   $('stocks').innerHTML=(G.stocks||[]).map((s,i)=>{const h=s.hist,prev=h.length>1?h[h.length-2]:s.open,d=s.price-prev,lo=Math.min(...h),hi=Math.max(...h),W=64,H=28;
    const pts=h.map((v,k)=>`${h.length>1?(k/(h.length-1)*(W-4)+2).toFixed(1):W/2},${(H-3-(hi===lo?.5:(v-lo)/(hi-lo))*(H-6)).toFixed(1)}`).join(' ');
    const q=held(p,i),cs=canSell(p,i),qs=heldS(p,i),cc=canCover(p,i);
    return`<div class="stk"><b>${s.n}</b><svg viewBox="0 0 ${W} ${H}" aria-hidden="true"><polyline points="${pts}" fill="none" stroke="${s.price>=s.open?'var(--red)':'#2f8f4e'}" stroke-width="2" stroke-linejoin="round"/></svg><span class="pr">${fmt(s.price)}</span><span class="ch ${d>0?'up':d<0?'dn':''}">${s.delisted?'📛 已下市':h.length>1?(d>0?'▲ ':'▼ ')+fmt(Math.abs(d)):'開盤價'}・一檔 ${s.tick}</span><span></span>
-   <div class="hold"><span>持有 ${q}${q?`・可賣 ${cs}`:''}${qs?`・空 ${qs}（可補 ${cc}）`:''}</span><span class="tb"><button class="buy" data-b="${i}" ${tr&&s.price>0&&p.money>=s.price?'':'disabled'}>買進</button><button data-s="${i}" ${sl&&!s.delisted&&(G.phase===7?q:cs)?'':'disabled'}>賣出${G.phase===7?'（75%）':''}</button><button class="shrt" data-sh="${i}" ${tr&&!s.delisted&&s.price>0&&p.money>=s.price?'':'disabled'}>放空</button><button data-cv="${i}" ${sl&&!s.delisted&&(G.phase===7?qs:cc)?'':'disabled'}>回補${G.phase===7?'（75%）':''}</button>${p.job==='analyst'?pkBtn(p,s,i):''}</span></div></div>`}).join('');
+   <div class="hold"><span>持有 ${q}${q?`・可賣 ${cs}`:''}${qs?`・空 ${qs}（可補 ${cc}）`:''}</span><span class="tb"><button class="buy" data-b="${i}" ${tr&&s.price>0&&p.money>=s.price?'':'disabled'}>買進</button><button data-s="${i}" ${sl&&!s.delisted&&(G.phase===7?q:cs)?'':'disabled'}>賣出${G.phase===7?'（80%）':''}</button><button class="shrt" data-sh="${i}" ${tr&&!s.delisted&&s.price>0&&p.money>=s.price?'':'disabled'}>放空</button><button data-cv="${i}" ${sl&&!s.delisted&&(G.phase===7?qs:cc)?'':'disabled'}>回補${G.phase===7?'（80%）':''}</button>${p.job==='analyst'?pkBtn(p,s,i):''}</span></div></div>`}).join('');
   $('stocks').querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>askQty('buy',+b.dataset.b));
   $('stocks').querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>askQty('sell',+b.dataset.s));
   $('stocks').querySelectorAll('[data-sh]').forEach(b=>b.onclick=()=>askQty('short',+b.dataset.sh));
@@ -1505,7 +1505,7 @@ function render(){
   $('doc8').onclick=seeDoctor;
  }else if(G.phase===7){
   const need=needEat(p),ok=p.money>=need,anyS=hasPos(p);
-  $('reveal').innerHTML=`<article class="big"><header style="background:var(--red)"><span>回合開始檢查</span><span>強制平倉</span></header><div class="body"><h3>錢不夠吃飯了！</h3><p>現在 ${fmt(p.money)} 元，最便宜的兩張食物要 ${fmt(need)} 元。${ok?'已經湊夠了，可以繼續。':'錢不夠吃飯，股票要強制平倉：每張只拿回 75%（不管有沒有到期）。賣幾張自己決定，請在「學生股市」選要賣的股票或回補的空單，湊到夠為止。'}</p></div></article><div class="acts">${ok?'<button class="btn red" id="go7">湊夠了，繼續</button>':anyS?'<button class="btn" id="force7">一鍵平倉到夠（75%）</button>':'<button class="btn" id="go7">沒股票了，繼續</button>'}</div>`;
+  $('reveal').innerHTML=`<article class="big"><header style="background:var(--red)"><span>回合開始檢查</span><span>強制平倉</span></header><div class="body"><h3>錢不夠吃飯了！</h3><p>現在 ${fmt(p.money)} 元，最便宜的兩張食物要 ${fmt(need)} 元。${ok?'已經湊夠了，可以繼續。':'錢不夠吃飯，股票要強制平倉：每張只拿回 80%（不管有沒有到期）。賣幾張自己決定，請在「學生股市」選要賣的股票或回補的空單，湊到夠為止。'}</p></div></article><div class="acts">${ok?'<button class="btn red" id="go7">湊夠了，繼續</button>':anyS?'<button class="btn" id="force7">一鍵平倉到夠（80%）</button>':'<button class="btn" id="go7">沒股票了，繼續</button>'}</div>`;
   $('go7')&&($('go7').onclick=leave7);$('force7')&&($('force7').onclick=forceAll);
  }else if(G.phase===6){
   $('reveal').innerHTML=`<article class="big"><header style="background:#2a6fb0"><span>月初限定・保險</span><span>可選擇</span></header><div class="art"><svg viewBox="0 0 100 90"><use href="#coin"/></svg></div><div class="body"><h3>學生平安保險</h3><p>花 ${fmt(insCost())} 元投保（${G.days} 天期，每天約 ${Math.round(insCost()/G.days)} 元），這個月如果生病（感冒、流感、骨折，或餓到感冒），醫藥費全部減半。例如流感 ${fmt(illFee(1000))} 元，有保險只要 ${fmt(r5(illFee(1000)/2))} 元。</p><div class="fx"><span class="neg">−${fmt(insCost())} 元</span><span class="pos">醫藥費減半</span></div></div></article><p class="pre">買了之後：${preview(p,-insCost(),0,0)}</p><div class="acts"><button class="btn" data-ins="1">買保險</button><button class="btn alt" data-ins="0">不用了</button></div>`;
@@ -1892,7 +1892,7 @@ function endRoom(){const el=$('endFame');if(!el||!G||!G.room||G.sample||G.phase!
  el.innerHTML=rmListHTML(Object.entries(LVROWS).map(([k,v])=>({...v,me:k===FBUID})))+'<p class="save">想看歷史前 5 名，請按下面的「名人堂」。</p>'}
 function loadFame(el,first){if(el===$('endFame')){const t=el.previousElementSibling;if(G&&G.room&&!G.sample){liveOn();return endRoom()}if(t)t.textContent='名人堂・歷史前 5 名'}return loadFame0(el,first)}
 /* ===== 自動更新：打開網頁或回到報名表時，發現有新版就自動換成新版（網址不變） ===== */
-var APPVER='20261215f';
+var APPVER='20261215g';
 async function verCheck(){try{if(!$('ovStart'))return;
  const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();const v=String(j&&j.v||'');
  if(!v||v===APPVER)return;const k='mdUpd_'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');
