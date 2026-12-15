@@ -1294,7 +1294,7 @@ var FAME_EXTRA=[{d:'困難',name:'棠',title:'永續生活家',score:140,assets:
 {d:'普通',name:'奶奶有可能喔沒問',title:'理財生活家',score:29,assets:3935,happy:8,hunger:10,esg:4,pnl:315,broke:false,mode:'試玩版 普通',t:Date.parse('2026-12-11T15:23:00+08:00')},
 {d:'普通',name:'2',title:'抑鬱守財奴',score:27,assets:4058,happy:3,hunger:10,esg:6,pnl:448,broke:false,mode:'試玩版 普通',t:1797080860462}];
 function renderFame(el,d,first,note){const pick=k=>{const base=(d&&Array.isArray(d[k])?d[k]:[]).filter(r=>r&&typeof r==='object'),ex=FAME_EXTRA.filter(r=>(k==='hard')===(r.d==='困難')&&!base.some(x=>x.name===r.name&&N(x.score)===r.score));return base.concat(ex).sort((x,y)=>(x.broke?1:0)-(y.broke?1:0)||N(y.score)-N(x.score)||N(x.t)-N(y.t)).filter((r,i,a)=>i<5||(!r.broke&&N(r.score)===N(a[4].score))).map(r=>({...cleanRow(r,{t:r.t}),mode:String(r.mode??'').slice(0,9)}))};const secs=[['hard','困難版'],['normal','普通版']];if(first==='normal')secs.reverse();el.innerHTML=(note?`<p class="save">${note}</p>`:'')+secs.map(([k,n])=>`<div class="fsec"><h3>${n}前 5 名</h3>${fameHTML(pick(k))}</div>`).join('')}
-async function loadFame(el,first){
+async function loadFame0(el,first){
  renderFame(el,FAME_SNAP,first,`最近更新：${dt(FAME_SNAP.t)}（讀取最新資料中⋯）`);
  const db=await getDb();if(!db){renderFame(el,FAME_SNAP,first,`最近更新：${dt(FAME_SNAP.t)}`);return}
  try{const s=await db.doc('fame/top5').get();const d=s.exists?s.data():null;if(d&&(Array.isArray(d.hard)||Array.isArray(d.normal)))renderFame(el,d,first,'');else renderFame(el,FAME_SNAP,first,`最近更新：${dt(FAME_SNAP.t)}`)}
@@ -1771,7 +1771,7 @@ function roomUI(){const box=$('rmBox');if(!box)return;
  const gb=$('go');if(gb)gb.textContent=on?'進入等待室':'開始遊戲'}
 /* 回報自己的進度 */
 let rmT=0,rmLast='';
-function roomSoon(){if(!FBON||!G||!G.room||G.sample||!G.players||!G.players.length)return;clearTimeout(rmT);rmT=setTimeout(roomPush,700)}
+function roomSoon(){if(!FBON||!G||!G.room||G.sample||!G.players||!G.players.length)return;try{stripRoom()}catch(e){}clearTimeout(rmT);rmT=setTimeout(roomPush,700)}
 function roomPush(){if(!FBON||!G||!G.room||G.sample)return;const p=G.players[0];if(!p)return;
  const s=scoreOf(p),end=G.phase===5,row={name:String(p.name).slice(0,8),day:N(Math.min(G.day,G.days)),days:N(G.days),assets:N(assets(p)),hunger:N(Math.max(0,p.hunger)),happy:N(p.happy),esg:N(esgPts(p)),score:N(s.total),status:p.over?'破產':end?'完成':'遊戲中',title:end&&G.rows&&G.rows[0]&&G.rows[0].t?String(G.rows[0].t[0]).slice(0,10):'',job:String(p.job||'').slice(0,12),done:N(G.doneDay||0),online:true};
  const key=JSON.stringify(row);if(key===rmLast)return;rmLast=key;row.t=FB.serverTimestamp();
@@ -1861,6 +1861,25 @@ setInterval(()=>{const el=$('tmr2');if(!el)return;
  if(G.tdLeft<=0&&!TDAUTO){TDAUTO=1;tdStep()}},1000);
 function rmTimerUI(){document.querySelectorAll('#rmTm button').forEach(b=>{const on=+b.dataset.s===RMTIMER;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)})}
 document.querySelectorAll('#rmTm button').forEach(b=>b.onclick=()=>{RMTIMER=+b.dataset.s;rmTimerUI()});rmTimerUI();
+/* ===== 上方玩家欄顯示房間所有人、結算畫面放房間排行榜 ===== */
+var LVOFF=null,LVSID='',LVROWS={};
+function liveOn(){if(!FBON||!G||!G.room||G.sample){return}if(LVSID===G.room.sid&&LVOFF)return;if(LVOFF)LVOFF();LVSID=G.room.sid;
+ LVOFF=FB.onValue(fbRef('roomPlayers/'+G.room.sid),s=>{LVROWS={};s.forEach(c=>{const v=c.val();if(v&&typeof v==='object')LVROWS[c.key]=v});stripRoom();endRoom()},()=>{})}
+function liveOff(){if(LVOFF){LVOFF();LVOFF=null}LVSID=''}
+function stripRoom(){const st=$('strip');if(!st||!G||!G.room||G.sample)return;liveOn();
+ st.querySelectorAll('.chip.rmo').forEach(e=>e.remove());
+ const now=sNow(),pal=['#e4572e','#2e86ab','#f4a259','#8cb369','#9b5de5','#f15bb5','#00b4d8','#ff7f51'];let ci=1;
+ Object.entries(LVROWS).filter(([k])=>k!==FBUID).sort((a,b)=>N(b[1].score)-N(a[1].score)).forEach(([k,v])=>{
+  const off=v.status==='遊戲中'&&(v.online===false||now-N(v.t)>STALE),j=v.job&&typeof JOBS==='object'&&JOBS[v.job];
+  const tag=v.status==='破產'?'破產':v.status==='完成'?'玩完了':off?'離線':`第 ${N(v.day)} 天`;
+  const d=document.createElement('div');d.className='chip rmo'+(v.status==='破產'||off?' out':'');
+  d.innerHTML=`<span class="av" style="background:${pal[(ci++)%pal.length]}">${esc([...String(v.name||'?')][0]||'?')}</span><span><b>${esc(v.name||'？')}</b> <small style="color:var(--mute)">${tag}</small>${j?`<small style="display:block;color:var(--mute)">${j.e} ${j.n}</small>`:''}資產 ${fmt(N(v.assets))}・飢 ${N(v.hunger)}・樂 ${N(v.happy)}</span>`;st.appendChild(d)})}
+function rmListHTML(rows,meKey){const a=rows.slice().sort((x,y)=>((x.status==='破產')-(y.status==='破產'))||(N(y.score)-N(x.score))||(N(y.day)-N(x.day)));
+ if(!a.length)return'<p class="save">讀取中⋯</p>';
+ return`<div class="fame">`+a.map((r,i)=>`<div class="fm ${i===0&&r.status!=='破產'?'gold':''} ${r.me?'me':''}"><span class="md">${r.status==='破產'?'💀':i+1}</span><div><b>${esc(r.name)}</b>${r.me?' <span class="tt">我</span>':''} <span class="tt">${r.status==='完成'?(esc(r.title)||'完成'):r.status==='破產'?'破產出局':`第 ${N(r.day)}/${N(r.days)} 天`}</span><small>資產 ${fmt(N(r.assets))}・飢餓 ${N(r.hunger)}・幸福 ${N(r.happy)}・ESG ${N(r.esg)} 分</small></div><span class="sc">${r.status==='破產'?'—':N(r.score)+' 分'}</span></div>`).join('')+'</div>'}
+function endRoom(){const el=$('endFame');if(!el||!G||!G.room||G.sample||G.phase!==5)return;const t=el.previousElementSibling;if(t)t.textContent='房間排行榜（即時更新）';
+ el.innerHTML=rmListHTML(Object.entries(LVROWS).map(([k,v])=>({...v,me:k===FBUID})))+'<p class="save">想看歷史前 5 名，請按下面的「名人堂」。</p>'}
+function loadFame(el,first){if(el===$('endFame')){const t=el.previousElementSibling;if(G&&G.room&&!G.sample){liveOn();return endRoom()}if(t)t.textContent='名人堂・歷史前 5 名'}return loadFame0(el,first)}
 
 }
 </script>
