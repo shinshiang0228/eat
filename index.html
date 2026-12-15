@@ -574,7 +574,9 @@ body.fxGray main,body.fxGray .top,body.fxGray .strip{filter:grayscale(1) brightn
 #ovStart.inRoom #count button{opacity:.45}
 #ovStart.inRoom #mode button:not(.on),#ovStart.inRoom #diff button:not(.on){opacity:.4}
 #ovRoom .fm.me{outline:3px solid var(--red);outline-offset:-3px}
-#ovRoom{z-index:7}
+#ovRoom,#ovLobby,#ovWait{z-index:7}
+#rmTm button.on{background:var(--yolk);color:var(--yolk-ink)}
+#tmr2{margin-left:8px;font-weight:900;color:var(--red)}#tmr2.hot{animation:cvFl .6s infinite}
 </style>
 </head>
 <body>
@@ -632,7 +634,7 @@ body.fxGray main,body.fxGray .top,body.fxGray .strip{filter:grayscale(1) brightn
    </div>
    <div class="reveal" id="reveal"></div>
   </div>
-  <div class="prompt"><span id="prompt"></span><span class="tmr" id="tmr" hidden></span></div>
+  <div class="prompt"><span id="prompt"></span><span class="tmr" id="tmr" hidden></span><span class="tmr" id="tmr2" hidden></span></div>
  </section>
 
  <section class="panel market"><h2>學生股市 <small id="mkHint">大家看到同一個價格</small></h2><div id="stocks"></div><div class="pf"><div class="pfh"><b>持倉</b><div class="pft" id="pfTabs"></div></div><div id="pf"></div></div></section>
@@ -677,7 +679,7 @@ body.fxGray main,body.fxGray .top,body.fxGray .strip{filter:grayscale(1) brightn
    <div class="sec rm" id="rmBox" hidden><b>連線房間（選填）</b>
     <div id="rmOff"><p class="save">跟朋友各自用自己的手機玩，在同一個即時排行榜上比成績。不用的話直接往下填就好。</p>
      <div class="rmrow"><button class="btn red" id="rmNew">開房間</button><span style="font-weight:700">或</span><input id="rmIn" inputmode="numeric" maxlength="4" placeholder="房間碼" aria-label="房間碼" autocomplete="off"><button class="btn alt" id="rmGo">加入</button></div></div>
-    <div id="rmOn" hidden><div class="rmrow"><span>房間碼</span><span id="rmCodeBig"></span><button class="btn alt" id="rmCopy">複製</button><button class="btn alt" id="rmBye">離開房間</button></div><p class="save" id="rmInfo"></p></div>
+    <div id="rmOn" hidden><div class="rmrow"><span>房間碼</span><span id="rmCodeBig"></span><button class="btn alt" id="rmCopy">複製</button><button class="btn alt" id="rmBye">離開房間</button></div><p class="save" id="rmInfo"></p><div id="rmTmBox" hidden><b style="font-size:14px">每天限時（全房間一樣）</b><div class="rmrow" id="rmTm"><button class="btn alt" data-s="0">不計時</button><button class="btn alt" data-s="30">30 秒</button><button class="btn alt" data-s="60">60 秒</button></div><p class="save">時間到系統會自動幫你抽卡、選最便宜的 2 樣食物吃，直接結束這一天。</p></div></div>
     <p class="save" id="rmMsg" aria-live="polite"></p></div>
    <div class="sec"><b>幾個人玩？</b><div class="seg" id="count"></div><div class="names" id="names"></div><p class="save warn" id="nameHint" aria-live="polite"></p><p class="save ownerOnly" hidden>在你的裝置上玩時，名字和成績會存進紀錄，前 5 名會公開在名人堂，不會儲存其他資料。</p></div>
    <div class="sec"><b>遊戲長度</b><div class="mode" id="mode"><button class="on" data-m="short"><b>課堂試玩版</b>7 天・2,500 元</button><button data-m="full"><b>完整版</b>30 天・10,000 元</button></div></div>
@@ -733,6 +735,20 @@ body.fxGray main,body.fxGray .top,body.fxGray .strip{filter:grayscale(1) brightn
  <div class="sheet">
   <div class="hd"><div><div style="font-size:14px">即時更新</div><h2 id="rmTitle">房間排行榜</h2></div><svg viewBox="0 0 100 90"><use href="#coin"/></svg></div>
   <div class="bd"><div id="rmList"></div><div class="acts" style="justify-content:flex-start"><button class="btn red" id="rmClose">關閉</button></div></div>
+ </div>
+</div>
+<div class="ov" id="ovLobby" hidden>
+ <div class="sheet">
+  <div class="hd"><div><div style="font-size:14px">房間碼 <b id="lbCode"></b></div><h2>等待室</h2></div><svg viewBox="0 0 100 90"><use href="#noodle"/></svg></div>
+  <div class="bd"><div id="lbList"></div><p class="save" id="lbWait">等房主按開始，大家會一起進入第 1 天⋯</p><p class="save warn" id="lbMsg" aria-live="polite"></p>
+   <div class="acts" style="justify-content:flex-start"><button class="btn red" id="lbStart" hidden>全員到齊，開始！</button><button class="btn alt" id="lbLeave">離開房間</button></div></div>
+ </div>
+</div>
+<div class="ov" id="ovWait" hidden>
+ <div class="sheet">
+  <div class="hd"><div><div style="font-size:14px">等大家吃完飯</div><h2 id="wtTitle">今天結束了</h2></div><svg viewBox="0 0 100 90"><use href="#noodle"/></svg></div>
+  <div class="bd"><p class="save" id="wtSub" aria-live="polite"></p><div id="wtList"></div>
+   <div class="acts" style="justify-content:flex-start"><button class="btn alt" id="wtSkip" hidden>不等了，直接下一天</button></div></div>
  </div>
 </div>
 <div class="ov" id="ovBoard" hidden>
@@ -1030,7 +1046,7 @@ function fxList(c){const o=[];if(c.m)o.push([`${c.m>0?'+':'−'}${fmt(Math.abs(c
 function othText(o){return'其他人 '+[o.h?`飢餓 ${o.h>0?'+':'−'}${Math.abs(o.h)}`:'',o.p?`幸福 ${o.p>0?'+':'−'}${Math.abs(o.p)}`:''].filter(Boolean).join('、')}
 function av(p,big){const m=p.name.match(/^玩家\s*(\d)$/);return`<span class="av" style="background:${p.color}">${esc(m?m[1]:[...p.name][0]||'?')}</span>`}
 
-function nextTurn(){
+function nextTurn0(){
  const n=G.players.length;let i=G.turn;
  for(let k=0;k<n;k++){
   i++;if(i>=n){i=0;G.day++;if(G.day<=G.days){RT=G.tape&&G.tape.day===G.day?{mode:'play',a:G.tape.a,i:0}:null;rollNews();moveMarket();RT=null}}
@@ -1044,7 +1060,7 @@ function pass(){
  $('passBody').innerHTML=`${av(p)}<h2 style="font-size:34px">輪到 ${esc(p.name)}</h2><p style="margin:0">第 ${G.day} 天・資金 ${fmt(p.money)} 元<br>請把裝置交給 ${esc(p.name)}，其他人先別偷看手牌喔。</p><button class="btn red" id="passGo">開始我的回合</button>`;
  $('ovPass').hidden=false;$('passGo').onclick=()=>{$('ovPass').hidden=true;startTurn()};
 }
-function startTurn(){
+function startTurn0(){
  const p=P();G.card=null;G.worked=false;G.wn=0;G.sel=[];if(p.job===undefined)return jobPick(p,startTurn);G.stT=G.day+'-'+G.turn;try{const q=G.players[G.turn];if(q){q.ah=q.ah||[];q.ah[G.day-1]=assets(q)}}catch(e){};
  p.hunger-=D.hd;log(`新的一天，飢餓度 −${D.hd}`);
  (p.later||[]).filter(x=>x.day===G.day).forEach(x=>{p.money+=x.m;if(x.m<0)p.spend.事件意外+=-x.m;else p.earn+=x.m;log(`${x.n}：${x.m>0?'+':'−'}${fmt(Math.abs(x.m))} 元`)});p.later=(p.later||[]).filter(x=>x.day>G.day);
@@ -1684,16 +1700,20 @@ G={sample:true,stocks:mkStocks(),days:7,start:2500,bills:MODES.short.bills,day:1
 const demo={name:'玩家 1',color:COLORS[0],money:2500,hunger:10,happy:10,esg:0,esgList:[],hand:[],skip:false,over:false,ins:null,later:[],lots:[],inv:{cost:0,out:0},spend:{食物:0,固定支出:0,事件意外:0,醫藥:0,保險:0},earn:0};
 for(let k=0;k<5;k++)demo.hand.push(food());G.players.push(demo);render();try{tryResume()}catch(e){}
 /* ===== 連線功能（自架網站版）：Firebase 房間碼＋即時排行榜、名人堂 ===== */
-var FBON=false,FBDB=null,FBUID=null,FBREADY=null,ROOM=null,RMOFF=null,RMROWS=[];
-function fbInit(){if(FBREADY)return FBREADY;
+var SOFF=0,FBTRY=true,FBERR='',FBON=false,FBDB=null,FBUID=null,FBREADY=null,ROOM=null,RMOFF=null,RMROWS=[];
+function fbInit(){if(FBREADY&&FBON)return FBREADY;if(FBREADY&&!FBTRY)return FBREADY;FBTRY=false;
  FBREADY=new Promise(res=>{try{
   if(CL()||!window.FB||!window.FBCFG||!FBCFG.apiKey||!FBCFG.databaseURL){res(false);return}
   const app=FB.initializeApp(FBCFG),auth=FB.getAuth(app);FBDB=FB.getDatabase(app);
   if(FBCFG.emu){FB.connectAuthEmulator(auth,'http://'+FBCFG.emu+':9099',{disableWarnings:true});FB.connectDatabaseEmulator(FBDB,FBCFG.emu,9000)}
-  let done=false;const fin=v=>{if(!done){done=true;FBON=v;res(v);try{roomUI()}catch(e){}}};
+  let done=false;const fin=v=>{if(!done){done=true;FBON=v;if(!v)FBTRY=true;res(v);try{roomUI()}catch(e){}}};
   FB.onAuthStateChanged(auth,u=>{if(u){FBUID=u.uid;fin(true)}});
-  FB.signInAnonymously(auth).catch(()=>fin(false));setTimeout(()=>fin(!!FBUID),9000);
- }catch(e){res(false)}});return FBREADY}
+  FB.signInAnonymously(auth).catch(e=>{FBERR=e&&e.code||'auth';fin(false)});setTimeout(()=>{if(!FBUID)FBERR=FBERR||'timeout';fin(!!FBUID)},12000);
+  try{FB.onValue(FB.ref(FBDB,'.info/serverTimeOffset'),s=>{SOFF=Number(s.val())||0})}catch(e){}
+ }catch(e){FBERR='init';FBTRY=true;res(false)}});return FBREADY}
+const sNow=()=>Date.now()+SOFF;
+const toAsc=v=>String(v||'').replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0)).replace(/\D/g,'').slice(0,4);
+function fbFail(){rmMsg('連不上伺服器（'+(FBERR||'網路')+'）。請確認網路後再按一次；如果是在 LINE／IG 裡開的，請改用 Safari 或 Chrome 開啟。',true)}
 const fbRef=p=>FB.ref(FBDB,p);
 /* 成績存檔：接在原本的 getDb() 介面上 */
 function fbFameRow(p,g){return{d:String(g.diff||'').slice(0,2),name:String(p.name||'').slice(0,8),title:String(p.title||'').slice(0,10),score:N(p.score),assets:N(p.assets),happy:N(p.happy),hunger:N(p.hunger),esg:N(p.esg),pnl:N(p.pnl),broke:false,mode:(String(g.mode||'')+' '+String(g.diff||'')).slice(0,9),t:N(g.t)}}
@@ -1717,41 +1737,45 @@ function rmMsg(t,bad){const m=$('rmMsg');if(m){m.textContent=t||'';m.classList.t
 function rmApply(cfg){MODE=cfg.mode==='full'?'full':'short';DIFF=cfg.diff==='normal'?'normal':'hard';
  $('mode').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.m===MODE));
  $('diff').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.d===DIFF))}
-async function rmCreate(){if(!await fbInit()){rmMsg('目前連不上伺服器，請稍後再試。',true);return}
+async function rmCreate(){if(!await fbInit()){fbFail();return}
  rmMsg('建立房間中⋯');
  for(let k=0;k<12;k++){const code=rmCode(),sid=rmSid();
   try{const s=await FB.get(fbRef('rooms/'+code));const v=s.val();if(v&&v.created>Date.now()-RMDAY)continue;
    await FB.set(fbRef('rooms/'+code),{mode:MODE,diff:DIFF,sid,host:FBUID,created:FB.serverTimestamp()});
-   ROOM={code,sid,mode:MODE,diff:DIFF,host:true};rmSaveLocal();roomUI();rmMsg('');sfx&&sfx('coin');return}catch(e){}}
+   ROOM={code,sid,mode:MODE,diff:DIFF,host:true,hostUid:FBUID};rmSaveLocal();roomUI();rmMsg('');sfx&&sfx('coin');return}catch(e){}}
  rmMsg('建立失敗，請再按一次。',true)}
-async function rmJoin(){const code=($('rmIn').value||'').replace(/\D/g,'').slice(0,4);if(code.length!==4){rmMsg('請輸入 4 位數房間碼。',true);return}
- if(!await fbInit()){rmMsg('目前連不上伺服器，請稍後再試。',true);return}
+async function rmJoin(){const code=toAsc($('rmIn').value);if(code.length!==4){rmMsg('請輸入 4 位數房間碼。',true);return}
+ if(!await fbInit()){fbFail();return}
  rmMsg('加入中⋯');
  try{const s=await FB.get(fbRef('rooms/'+code));const v=s.val();
   if(!v||!v.sid){rmMsg('找不到這個房間，請確認房間碼。',true);return}
-  if(v.created<Date.now()-RMDAY){rmMsg('這個房間已經超過 24 小時，請房主重開一間。',true);return}
-  ROOM={code,sid:v.sid,mode:v.mode,diff:v.diff,host:v.host===FBUID};rmSaveLocal();roomUI();rmMsg('')}
- catch(e){rmMsg('加入失敗，請再試一次。',true)}}
-function rmLeave(){ROOM=null;rmSaveLocal();roomUI()}
+  if(v.created<sNow()-RMDAY){rmMsg('這個房間已經超過 24 小時，請房主重開一間。',true);return}
+  let hr=null;try{hr=(await FB.get(fbRef('roomPlayers/'+v.sid+'/'+v.host))).val()}catch(e){}
+  if(hr&&hr.started&&v.host!==FBUID){rmMsg('這個房間的遊戲已經開始了，請房主開一間新的。',true);return}
+  ROOM={code,sid:v.sid,mode:v.mode,diff:v.diff,host:v.host===FBUID,hostUid:v.host};rmSaveLocal();roomUI();rmMsg('加入成功！填好名字，按下面的「進入等待室」。');try{$('nm0').focus()}catch(e){}}
+ catch(e){rmMsg('加入失敗（'+(e&&e.code||'錯誤')+'），請再按一次。',true)}}
+function rmLeave(){if(ROOM&&FBON)FB.set(fbRef('roomPlayers/'+ROOM.sid+'/'+FBUID),null).catch(()=>{});lobbyOff();ROOM=null;rmSaveLocal();roomUI();rmMsg('')}
 function rmSaveLocal(){try{if(ROOM)localStorage.setItem('mdRoom',JSON.stringify({...ROOM,t:Date.now()}));else localStorage.removeItem('mdRoom')}catch(e){}}
 function rmLoadLocal(){try{const r=JSON.parse(localStorage.getItem('mdRoom')||'null');if(r&&r.code&&r.sid&&r.t>Date.now()-RMDAY)ROOM=r}catch(e){}}
 function roomUI(){const box=$('rmBox');if(!box)return;
  box.hidden=!FBON&&!(window.FBCFG&&FBCFG.apiKey&&!CL());
  const on=!!ROOM;$('rmOff').hidden=on;$('rmOn').hidden=!on;
  if(on){$('rmCodeBig').textContent=ROOM.code;rmApply(ROOM);
-  $('rmInfo').textContent=`${ROOM.mode==='full'?'完整版 30 天':'課堂試玩版 7 天'}・${ROOM.diff==='normal'?'普通':'困難'}（跟房主一樣，不能改）。${ROOM.host?'把房間碼給朋友，大家各自用自己的手機加入。':'已加入！'}每人一台手機，填好名字就可以開始。`;
+  $('rmInfo').textContent=`${ROOM.mode==='full'?'完整版 30 天':'課堂試玩版 7 天'}・${ROOM.diff==='normal'?'普通':'困難'}（跟房主一樣，不能改）。${ROOM.host?'把房間碼給朋友，大家各自用自己的手機加入。':'已加入！'}填好名字後按「進入等待室」，房主會等大家到齊再一起開始。`;
   if(COUNT!==1){COUNT=1;drawSetup()}}
+ const tmb=$('rmTmBox');if(tmb)tmb.hidden=!(on&&ROOM.host);
  document.querySelectorAll('#count button,#mode button,#diff button').forEach(b=>{b.disabled=on});
  $('ovStart').classList.toggle('inRoom',on);
  const rb=$('roomB');if(rb){rb.hidden=!(G&&G.room&&!G.sample);if(G&&G.room)rb.textContent='🏆 房間 '+G.room.code}
- const eb=$('rmEnd');if(eb)eb.hidden=!(G&&G.room)}
+ const eb=$('rmEnd');if(eb)eb.hidden=!(G&&G.room);
+ const gb=$('go');if(gb)gb.textContent=on?'進入等待室':'開始遊戲'}
 /* 回報自己的進度 */
 let rmT=0,rmLast='';
 function roomSoon(){if(!FBON||!G||!G.room||G.sample||!G.players||!G.players.length)return;clearTimeout(rmT);rmT=setTimeout(roomPush,700)}
 function roomPush(){if(!FBON||!G||!G.room||G.sample)return;const p=G.players[0];if(!p)return;
- const s=scoreOf(p),end=G.phase===5,row={name:String(p.name).slice(0,8),day:N(Math.min(G.day,G.days)),days:N(G.days),assets:N(assets(p)),hunger:N(Math.max(0,p.hunger)),happy:N(p.happy),esg:N(esgPts(p)),score:N(s.total),status:p.over?'破產':end?'完成':'遊戲中',title:end&&G.rows&&G.rows[0]&&G.rows[0].t?String(G.rows[0].t[0]).slice(0,10):'',job:String(p.job||'').slice(0,12)};
+ const s=scoreOf(p),end=G.phase===5,row={name:String(p.name).slice(0,8),day:N(Math.min(G.day,G.days)),days:N(G.days),assets:N(assets(p)),hunger:N(Math.max(0,p.hunger)),happy:N(p.happy),esg:N(esgPts(p)),score:N(s.total),status:p.over?'破產':end?'完成':'遊戲中',title:end&&G.rows&&G.rows[0]&&G.rows[0].t?String(G.rows[0].t[0]).slice(0,10):'',job:String(p.job||'').slice(0,12),done:N(G.doneDay||0),online:true};
  const key=JSON.stringify(row);if(key===rmLast)return;rmLast=key;row.t=FB.serverTimestamp();
- FB.set(fbRef('roomPlayers/'+G.room.sid+'/'+FBUID),row).catch(()=>{rmLast=''})}
+ FB.update(fbRef('roomPlayers/'+G.room.sid+'/'+FBUID),row).catch(()=>{rmLast=''})}
 /* 即時排行榜 */
 function rmOpen(){if(!G||!G.room||!FBON)return;$('ovRoom').hidden=false;$('rmTitle').textContent='房間 '+G.room.code+' 排行榜';
  if(RMOFF)RMOFF();const r=fbRef('roomPlayers/'+G.room.sid);$('rmList').innerHTML='<p class="save">讀取中⋯</p>';
@@ -1762,12 +1786,81 @@ function rmDraw(){const a=RMROWS.slice().sort((x,y)=>((x.status==='破產')-(y.s
  $('rmList').innerHTML=`<p class="save">共 ${a.length} 人・分數是「現在結算的話」的分數，每過一天會自動更新。</p><div class="fame">`+a.map((r,i)=>`<div class="fm ${i===0&&r.status!=='破產'?'gold':''} ${r.me?'me':''}"><span class="md">${r.status==='破產'?'💀':i+1}</span><div><b>${esc(r.name)}</b>${r.me?' <span class="tt">我</span>':''} <span class="tt">${r.status==='完成'?(esc(r.title)||'完成'):r.status==='破產'?'破產出局':`第 ${N(r.day)}/${N(r.days)} 天`}</span><small>資產 ${fmt(N(r.assets))}・飢餓 ${N(r.hunger)}・幸福 ${N(r.happy)}・ESG ${N(r.esg)} 分</small></div><span class="sc">${r.status==='破產'?'—':N(r.score)+' 分'}</span></div>`).join('')+'</div>'}
 /* 掛上按鈕 */
 $('rmNew').onclick=rmCreate;$('rmGo').onclick=rmJoin;$('rmBye').onclick=rmLeave;
-$('rmIn').oninput=()=>{$('rmIn').value=$('rmIn').value.replace(/\D/g,'').slice(0,4)};
+$('rmIn').oninput=()=>{const v=toAsc($('rmIn').value);if(v!==$('rmIn').value)$('rmIn').value=v};
 $('rmIn').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();rmJoin()}};
 $('roomB').onclick=rmOpen;$('rmEnd').onclick=rmOpen;$('rmClose').onclick=rmClose;
 $('rmCopy').onclick=async()=>{try{await navigator.clipboard.writeText(ROOM.code);rmMsg('房間碼已複製。')}catch(e){}};
-{const og=$('go').onclick;$('go').onclick=()=>{og();if(G&&!G.sample){G.room=ROOM?{code:ROOM.code,sid:ROOM.sid}:null;roomUI();roomSoon()}}}
-rmLoadLocal();fbInit().then(()=>{roomUI();roomSoon()});roomUI();
+var GO0=$('go').onclick;$('go').onclick=()=>{if(!ROOM){GO0();roomUI();return}if(!checkNames())return;lobbyEnter()};
+
+
+/* ===== 等待室 ===== */
+var LBOFF=null,LBROWS={},LBSTART=false;
+function lobbyOff(){if(LBOFF){LBOFF();LBOFF=null}const o=$('ovLobby');if(o)o.hidden=true}
+async function lobbyEnter(){if(!ROOM)return;if(!await fbInit()){fbFail();return}
+ const name=(NAMES[0]||'').trim().slice(0,8);LBSTART=false;
+ try{await FB.update(fbRef('roomPlayers/'+ROOM.sid+'/'+FBUID),{name,...(ROOM.host?{timer:RMTIMER}:{}),day:0,days:ROOM.mode==='full'?30:7,score:0,status:'等待中',assets:0,hunger:10,happy:10,esg:0,title:'',job:'',done:0,online:true,t:FB.serverTimestamp()})}
+ catch(e){rmMsg('進入等待室失敗（'+(e&&e.code||'錯誤')+'），請再按一次。',true);return}
+ $('ovLobby').hidden=false;$('lbCode').textContent=ROOM.code;$('lbStart').hidden=!ROOM.host;$('lbWait').hidden=!!ROOM.host;
+ if(LBOFF)LBOFF();LBOFF=FB.onValue(fbRef('roomPlayers/'+ROOM.sid),s=>{LBROWS={};s.forEach(c=>{const v=c.val();if(v&&typeof v==='object')LBROWS[c.key]=v});lobbyDraw();
+  const h=LBROWS[ROOM.hostUid];if(h&&h.started&&!LBSTART)lobbyGo()},()=>{})}
+function lobbyDraw(){const a=Object.entries(LBROWS).filter(([k,v])=>v.status==='等待中'||k===ROOM.hostUid);
+ const tm=N((LBROWS[ROOM.hostUid]||{}).timer);$('lbList').innerHTML=`<p class="save">${ROOM.mode==='full'?'完整版 30 天':'試玩版 7 天'}・${ROOM.diff==='normal'?'普通':'困難'}・${tm?'每天限時 '+tm+' 秒':'不計時'}。已經進來 ${a.length} 人${ROOM.host?'，人到齊就按「全員到齊，開始！」':''}</p><div class="fame">`+a.map(([k,v])=>`<div class="fm ${k===FBUID?'me':''}"><span class="md">${k===ROOM.hostUid?'👑':'🙋'}</span><div><b>${esc(v.name||'？')}</b>${k===FBUID?' <span class="tt">我</span>':''}${k===ROOM.hostUid?' <span class="tt">房主</span>':''}</div></div>`).join('')+'</div>'}
+async function lobbyStart(){if(!ROOM||!ROOM.host)return;$('lbStart').disabled=true;
+ try{await FB.update(fbRef('roomPlayers/'+ROOM.sid+'/'+FBUID),{started:true,timer:RMTIMER,t:FB.serverTimestamp()})}catch(e){$('lbStart').disabled=false;alertMsg('開始失敗，請再按一次。')}}
+function alertMsg(t){const m=$('lbMsg');if(m)m.textContent=t}
+function lobbyGo(){LBSTART=true;const R=ROOM,hr=LBROWS[R.hostUid]||{};lobbyOff();$('lbStart').disabled=false;
+ GO0();if(G&&!G.sample){G.room={code:R.code,sid:R.sid,host:!!R.host,hostUid:R.hostUid,timer:[0,30,60].includes(N(hr.timer))?N(hr.timer):0};G.doneDay=0}
+ ROOM=null;rmSaveLocal();roomUI();roomSoon()}
+$('lbStart').onclick=lobbyStart;$('lbLeave').onclick=()=>{rmLeave()};
+/* ===== 每天同步：大家都吃完飯才進下一天 ===== */
+var WOFF=null,WROWS={},WTICK=0;const STALE=70000;
+function nextTurn(){
+ if(G&&G.room&&!G.sample&&G.players.length===1&&G.turn>=0&&!G.players[0].over&&G.day<G.days&&G.released!==G.day){return waitDay()}
+ return nextTurn0()}
+async function waitDay(){G.doneDay=G.day;G.phase=9;try{saveGame()}catch(e){}roomPush();
+ if(!await fbInit()){G.released=G.day;return nextTurn0()}
+ $('ovWait').hidden=false;$('wtTitle').textContent=`第 ${G.day} 天結束了`;$('wtSkip').hidden=!G.room.host;
+ if(WOFF)WOFF();WOFF=FB.onValue(fbRef('roomPlayers/'+G.room.sid),s=>{WROWS={};s.forEach(c=>{const v=c.val();if(v&&typeof v==='object')WROWS[c.key]=v});waitCheck()},()=>{});
+ clearInterval(WTICK);WTICK=setInterval(waitCheck,5000)}
+function waitCheck(){if(!G||!G.room||G.released===G.day||$('ovWait').hidden)return;
+ const now=sNow(),me=FBUID,h=WROWS[G.room.hostUid];
+ const rows=Object.entries(WROWS).filter(([k,v])=>k!==me);
+ const live=([k,v])=>(v.status==='遊戲中'||v.status==='等待中')&&v.online!==false&&now-N(v.t)<STALE;
+ const pending=rows.filter(r=>live(r)&&N(r[1].done)<G.day&&N(r[1].day)<=G.day);
+ $('wtList').innerHTML='<div class="fame">'+[[me,{name:G.players[0].name,done:G.day,status:'遊戲中',t:now}]].concat(rows).map(([k,v])=>{const ok=N(v.done)>=G.day||N(v.day)>G.day,st=v.status!=='遊戲中'&&v.status!=='等待中'?(v.status==='破產'?'破產（不用等）':'已玩完'):!live([k,v])?'離線（不用等）':ok?'吃完了 ✓':'還在吃⋯';
+  return`<div class="fm ${k===me?'me':''}"><span class="md">${ok||!live([k,v])?'✅':'⏳'}</span><div><b>${esc(v.name||'？')}</b>${k===me?' <span class="tt">我</span>':''}</div><span class="sc" style="font-size:14px">${st}</span></div>`}).join('')+'</div>';
+ $('wtSub').textContent=pending.length?`還在等 ${pending.length} 個人吃完飯，大家到齊會一起進入第 ${G.day+1} 天。`:'大家都好了！';
+ if(!pending.length||(h&&N(h.skip)>=G.day))waitRelease()}
+function waitRelease(){if(G.released===G.day)return;G.released=G.day;clearInterval(WTICK);if(WOFF){WOFF();WOFF=null}$('ovWait').hidden=true;nextTurn0()}
+$('wtSkip').onclick=()=>{if(!G||!G.room||$('ovWait').hidden||G.released===G.day)return;const d=G.day;waitRelease();FB.update(fbRef('roomPlayers/'+G.room.sid+'/'+FBUID),{skip:d,t:FB.serverTimestamp()}).catch(()=>{})};
+/* 心跳：讓別人知道我還在線上 */
+setInterval(()=>{if(FBON&&G&&G.room&&!G.sample&&G.phase!==5)FB.update(fbRef('roomPlayers/'+G.room.sid+'/'+FBUID),{online:true,t:FB.serverTimestamp()}).catch(()=>{})},25000);
+
+rmLoadLocal();fbInit().then(()=>{roomUI();roomSoon();if(G&&G.room&&G.phase===9&&G.released!==G.day)waitDay()});roomUI();
+/* ===== 房間計時：每一天總共 30／60 秒，時間到系統自動把當天做完 ===== */
+var RMTIMER=0;
+function startTurn(){if(G&&G.room&&N(G.room.timer)>0&&G.tdDay!==G.day){G.tdDay=G.day;G.tdLeft=N(G.room.timer)}return startTurn0()}
+function tdLive(){return G&&G.room&&N(G.room.timer)>0&&!G.sample&&[2,3,6,7,8].includes(G.phase)&&['ovStart','ovPass','ovNews','ovBlue','ovConfirm','ovEnd','ovJob','ovWait','ovLobby','ovQty'].every(k=>!$(k)||$(k).hidden)}
+var TDAUTO=0;
+function tdStep(){if(!G||G.tdDay!==G.day||G.phase===9||G.phase===5){TDAUTO=0;return}
+ if(++TDAUTO>25){TDAUTO=0;return}
+ const p=P();if(!p)return;
+ if(['ovNews','ovBlue','ovDelist'].some(k=>$(k)&&!$(k).hidden)){const b=document.querySelector('#'+['ovNews','ovBlue','ovDelist'].find(k=>$(k)&&!$(k).hidden)+' button');if(b)b.click()}
+ else if($('ovQty')&&!$('ovQty').hidden)$('ovQty').hidden=true;
+ else if(G.phase===8)seeDoctor();
+ else if(G.phase===6)insure(false);
+ else if(G.phase===2){if(!G.card){const fa=pileLocked(p,'fa'),ev=pileLocked(p,'ev');const t=fa?'ev':ev?'fa':(Math.random()<.5?'ev':'fa');draw(t);log('⏰ 時間到！系統自動抽卡')}
+  else if(!G.card.done){const c=G.card;resolve(c.t==='fa'||p.money+N(c.m)>=0)}}
+ else if(G.phase===3){const h=[...p.hand].sort((a,b)=>fp(a)-fp(b)),k=p.job==='athlete'?1:2;const s=h.slice(0,k);G.sel=s.length>=k&&s.reduce((a,f)=>a+fp(f),0)<=p.money?s.map(f=>f.id):[];log('⏰ 時間到！自動選最便宜的食物');if(G.sel.length)eat();else{TDAUTO=99}}
+ else if(G.phase===7){if(p.money<needEat(p)&&hasPos(p))forceAll();leave7()}
+ setTimeout(tdStep,350)}
+setInterval(()=>{const el=$('tmr2');if(!el)return;
+ if(!tdLive()){if(!(G&&G.tdLeft<=0&&TDAUTO))el.hidden=true;return}
+ if(G.tdLeft>0)G.tdLeft--;
+ el.hidden=false;el.textContent=G.tdLeft>0?`⏰ 今天剩 ${G.tdLeft} 秒`:'⏰ 時間到！';el.classList.toggle('hot',G.tdLeft<=10);if(G.tdLeft<=5&&G.tdLeft>0)try{sfx('tick')}catch(e){}
+ if(G.tdLeft<=0&&!TDAUTO){TDAUTO=1;tdStep()}},1000);
+function rmTimerUI(){document.querySelectorAll('#rmTm button').forEach(b=>{const on=+b.dataset.s===RMTIMER;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)})}
+document.querySelectorAll('#rmTm button').forEach(b=>b.onclick=()=>{RMTIMER=+b.dataset.s;rmTimerUI()});rmTimerUI();
 
 }
 </script>
