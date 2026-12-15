@@ -1719,7 +1719,7 @@ const fbRef=p=>FB.ref(FBDB,p);
 function fbFameRow(p,g){return{d:String(g.diff||'').slice(0,2),name:String(p.name||'').slice(0,8),title:String(p.title||'').slice(0,10),score:N(p.score),assets:N(p.assets),happy:N(p.happy),hunger:N(p.hunger),esg:N(p.esg),pnl:N(p.pnl),broke:false,mode:(String(g.mode||'')+' '+String(g.diff||'')).slice(0,9),t:N(g.t)}}
 var fbAdapter={
  collection(c){return{
-  async add(doc){const g={...doc,coll:c,room:G&&G.room?G.room.code:'',uid:FBUID||''};await FB.push(fbRef('games'),g);
+  async add(doc){const g={...doc,coll:c,room:G&&G.room?G.room.code:'',uid:FBUID||''};try{enrich(g,doc)}catch(e){}await FB.push(fbRef('games'),g);
    if(doc.status==='完成')for(const p of doc.players||[]){if(p.broke)continue;const k=doc.diff==='困難'?'hard':'normal';try{await FB.push(fbRef('fame/'+k),fbFameRow(p,doc))}catch(e){}}
    return{}},
   orderBy(){throw Object.assign(new Error('no'),{code:'no'})}}},
@@ -1729,6 +1729,14 @@ var fbAdapter={
    return{exists:true,data:()=>out}},
   async set(){}}}
 };
+/* 後台用的補充資料 */
+function deathOf(p){const l=(G.log||[]).find(l=>l.who===p.name&&/破產|錢用光|出局/.test(l.t));return l?{d:N(l.d),t:String(l.t).replace(/<[^>]*>/g,'').slice(0,40)}:null}
+function enrich(g,doc){if(!G||G.sample)return;const src=doc.status==='完成'&&G.rows?G.rows.map(r=>r.p):G.players;
+ g.t0=N(G.t0||0);g.dur=G.t0?Math.max(0,Date.now()-G.t0):0;g.ver=typeof APPVER==='string'?APPVER:'';g.np=N(G.players.length);
+ g.players=(doc.players||[]).map((q,i)=>{const p=src[i];if(!p||p.name.slice(0,8)!==q.name)return q;const sp=p.spend||{},dd=p.over?deathOf(p):null;
+  return{...q,job:String(p.job||''),ins:!!p.ins,sick:N(p.sickN||0),earn:N(p.earn),invCost:N(p.inv&&p.inv.cost),
+   spend:{food:N(sp['食物']),bill:N(sp['固定支出']),event:N(sp['事件意外']),med:N(sp['醫藥']),ins:N(sp['保險'])},
+   endDay:dd?dd.d:N(Math.min(G.day,G.days)),why:dd?dd.t:''}})}
 /* ===== 房間 ===== */
 const RMDAY=86400000;
 function rmCode(){return String(Math.floor(1000+Math.random()*9000))}
@@ -1790,7 +1798,7 @@ $('rmIn').oninput=()=>{const v=toAsc($('rmIn').value);if(v!==$('rmIn').value)$('
 $('rmIn').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();rmJoin()}};
 $('roomB').onclick=rmOpen;$('rmEnd').onclick=rmOpen;$('rmClose').onclick=rmClose;
 $('rmCopy').onclick=async()=>{try{await navigator.clipboard.writeText(ROOM.code);rmMsg('房間碼已複製。')}catch(e){}};
-var GO0=$('go').onclick;$('go').onclick=()=>{if(!ROOM){GO0();roomUI();return}if(!checkNames())return;lobbyEnter()};
+var GO0=$('go').onclick;$('go').onclick=()=>{if(!ROOM){GO0();if(G&&!G.sample)G.t0=Date.now();roomUI();return}if(!checkNames())return;lobbyEnter()};
 
 
 /* ===== 等待室 ===== */
@@ -1809,7 +1817,7 @@ async function lobbyStart(){if(!ROOM||!ROOM.host)return;$('lbStart').disabled=tr
  try{await FB.update(fbRef('roomPlayers/'+ROOM.sid+'/'+FBUID),{started:true,timer:RMTIMER,t:FB.serverTimestamp()})}catch(e){$('lbStart').disabled=false;alertMsg('開始失敗，請再按一次。')}}
 function alertMsg(t){const m=$('lbMsg');if(m)m.textContent=t}
 function lobbyGo(){LBSTART=true;const R=ROOM,hr=LBROWS[R.hostUid]||{};lobbyOff();$('lbStart').disabled=false;
- GO0();if(G&&!G.sample){G.room={code:R.code,sid:R.sid,host:!!R.host,hostUid:R.hostUid,timer:[0,30,60].includes(N(hr.timer))?N(hr.timer):0};G.doneDay=0}
+ GO0();if(G&&!G.sample)G.t0=Date.now();if(G&&!G.sample){G.room={code:R.code,sid:R.sid,host:!!R.host,hostUid:R.hostUid,timer:[0,30,60].includes(N(hr.timer))?N(hr.timer):0};G.doneDay=0}
  ROOM=null;rmSaveLocal();roomUI();roomSoon()}
 $('lbStart').onclick=lobbyStart;$('lbLeave').onclick=()=>{rmLeave()};
 /* ===== 每天同步：大家都吃完飯才進下一天 ===== */
@@ -1881,7 +1889,7 @@ function endRoom(){const el=$('endFame');if(!el||!G||!G.room||G.sample||G.phase!
  el.innerHTML=rmListHTML(Object.entries(LVROWS).map(([k,v])=>({...v,me:k===FBUID})))+'<p class="save">想看歷史前 5 名，請按下面的「名人堂」。</p>'}
 function loadFame(el,first){if(el===$('endFame')){const t=el.previousElementSibling;if(G&&G.room&&!G.sample){liveOn();return endRoom()}if(t)t.textContent='名人堂・歷史前 5 名'}return loadFame0(el,first)}
 /* ===== 自動更新：打開網頁或回到報名表時，發現有新版就自動換成新版（網址不變） ===== */
-var APPVER='20261215c';
+var APPVER='20261215d';
 async function verCheck(){try{if(!$('ovStart'))return;
  const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();const v=String(j&&j.v||'');
  if(!v||v===APPVER)return;const k='mdUpd_'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');
