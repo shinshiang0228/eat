@@ -1295,7 +1295,7 @@ var FAME_EXTRA=[{d:'困難',name:'棠',title:'永續生活家',score:140,assets:
 {d:'困難',name:'陳撮琮穎',title:'永續生活家',score:81,assets:28537,happy:5,hunger:10,esg:9,pnl:0,broke:false,mode:'完整版 困難',t:Date.parse('2026-12-13T19:03:00+08:00')},
 {d:'普通',name:'奶奶有可能喔沒問',title:'理財生活家',score:29,assets:3935,happy:8,hunger:10,esg:4,pnl:315,broke:false,mode:'試玩版 普通',t:Date.parse('2026-12-11T15:23:00+08:00')},
 {d:'普通',name:'2',title:'抑鬱守財奴',score:27,assets:4058,happy:3,hunger:10,esg:6,pnl:448,broke:false,mode:'試玩版 普通',t:1797080860462}];
-function renderFame(el,d,first,note){const pick=k=>{const base=(d&&Array.isArray(d[k])?d[k]:[]).filter(r=>r&&typeof r==='object'),ex=FAME_EXTRA.filter(r=>(k==='hard')===(r.d==='困難')&&!base.some(x=>x.name===r.name&&N(x.score)===r.score));return base.concat(ex).sort((x,y)=>(x.broke?1:0)-(y.broke?1:0)||N(y.score)-N(x.score)||N(x.t)-N(y.t)).filter((r,i,a)=>i<5||(!r.broke&&N(r.score)===N(a[4].score))).map(r=>({...cleanRow(r,{t:r.t}),mode:String(r.mode??'').slice(0,9)}))};const secs=[['hard','困難版'],['normal','普通版']];if(first==='normal')secs.reverse();el.innerHTML=(note?`<p class="save">${note}</p>`:'')+secs.map(([k,n])=>`<div class="fsec"><h3>${n}前 5 名</h3>${fameHTML(pick(k))}</div>`).join('')}
+function renderFame(el,d,first,note){const pick=k=>{const base=(d&&Array.isArray(d[k])?d[k]:[]).filter(r=>r&&typeof r==='object'),ex=FAME_EXTRA.filter(r=>(k==='hard')===(r.d==='困難')&&!base.some(x=>x.name===r.name&&N(x.score)===r.score));return base.concat(ex).sort((x,y)=>(x.broke?1:0)-(y.broke?1:0)||N(y.score)-N(x.score)||N(x.t)-N(y.t)).filter((r,i,a)=>i<5||(!r.broke&&N(r.score)===N(a[4].score))).map(r=>({...cleanRow(r,{t:r.t}),mode:String(r.mode??'').slice(0,9),photo:r.photo}))};const secs=[['hard','困難版'],['normal','普通版']];if(first==='normal')secs.reverse();el.innerHTML=(note?`<p class="save">${note}</p>`:'')+secs.map(([k,n])=>`<div class="fsec"><h3>${n}前 5 名</h3>${fameHTML(pick(k))}</div>`).join('')}
 async function loadFame0(el,first){
  renderFame(el,FAME_SNAP,first,`最近更新：${dt(FAME_SNAP.t)}（讀取最新資料中⋯）`);
  const db=await getDb();if(!db){renderFame(el,FAME_SNAP,first,`最近更新：${dt(FAME_SNAP.t)}`);return}
@@ -1893,7 +1893,7 @@ function endRoom(){const el=$('endFame');if(!el||!G||!G.room||G.sample||G.phase!
  el.innerHTML=rmListHTML(Object.entries(LVROWS).map(([k,v])=>({...v,me:k===FBUID})))+'<p class="save">想看歷史前 5 名，請按下面的「名人堂」。</p>'}
 function loadFame(el,first){if(el===$('endFame')){const t=el.previousElementSibling;if(G&&G.room&&!G.sample){liveOn();return endRoom()}if(t)t.textContent='名人堂・歷史前 5 名'}return loadFame0(el,first)}
 /* ===== 自動更新：打開網頁或回到報名表時，發現有新版就自動換成新版（網址不變） ===== */
-var APPVER='20261215h';
+var APPVER='20261215i';
 async function verCheck(){try{if(!$('ovStart'))return;
  const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();const v=String(j&&j.v||'');
  if(!v||v===APPVER)return;const k='mdUpd_'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');
