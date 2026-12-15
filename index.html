@@ -848,13 +848,13 @@ const workPay=()=>{const w=isNews('labor')?D.work+200:isNews('winter')?r5(D.work
 const esgW=()=>G&&G.days>7?1:2;
 const esgT=()=>G&&G.days>7?8:3;
 const esgPts=p=>Math.round(p.esg*esgW()*(p.job==='green'?(G.days>7?1.5:1):1))+(p.esgB||0);
-function rollNews(){G.news=G.news||{};if(G.day<2||G.day>G.days)return;const pity=G.day>=4&&!G.news[G.day-1]&&!G.news[G.day-2];if(pity||RN()<NEWS_P)G.news[G.day]=NEWS[Math.floor(RN()*NEWS.length)].id}
+function rollNews(){try{rnSeed()}catch(e){}G.news=G.news||{};if(G.day<2||G.day>G.days)return;const pity=G.day>=4&&!G.news[G.day-1]&&!G.news[G.day-2];if(pity||RN()<NEWS_P)G.news[G.day]=NEWS[Math.floor(RN()*NEWS.length)].id}
 function showNews(then){const n=todayNews();if(!n||G.newsShown===G.day)return then();G.newsShown=G.day;sfx('news');G.log.unshift({d:G.day,t:`📰 今日新聞：${n.e} ${n.n}（${n.fx}）`,who:'新聞',c:''});render();
  $('newsBody').innerHTML=`<div style="font-size:14px">第 ${G.day} 天・今日新聞・${n.k}</div><div style="font-size:64px;line-height:1.1">${n.e}</div><h2 style="font-size:32px">${n.n}</h2><p style="margin:0">${n.d}</p><p class="warn" style="margin:0;font-size:18px">${n.fx}</p><p class="save">今天所有玩家都適用，明天就失效。</p><button class="btn red" id="newsGo">知道了</button>`;
  $('ovNews').hidden=false;sfx('card');$('newsGo').onclick=()=>{$('ovNews').hidden=true;then()}}
 const JOBS={banker:{n:'銀行家',e:'🏦',d:'開局 +5,500 元'},analyst:{n:'少年股神',e:'🔮',d:'每局 3 次機會，每天只能選一檔，看明天這檔股票是漲還是跌（只知方向，不知幾檔）'},foodie:{n:'美食家',e:'🍜',d:'食物價格 4.5 折（普通版 4 折，每次吃飯幸福 +1），每樣食物 30% 機率免費'},green:{n:'環境學家',e:'🌱',d:'ESG 分數 ×1.5，ESG 卡出現機率 +22.5%，ESG 事件卡花費減半，每拿一張 ESG 卡 +35 元'},grind:{n:'大學牲',e:'💪',d:'打工金額 ×1.5（困難版 ×1.6）'},athlete:{n:'體育生',e:'🏃',d:'不會突發生病、吃飯最少只要吃 1 張、每天可打工 2 次（第 2 次只拿部分薪水）'}};
 const jobDesc=k=>{if(!(G&&G.days<=7))return JOBS[k].d;return{banker:'開局 +1,000 元',analyst:'每局 3 次機會，每天只能選一檔，看明天這檔股票是漲還是跌（只知方向，不知幾檔）',foodie:'食物價格 4.5 折（普通版 4 折），每樣食物 30% 機率免費',green:'ESG 卡出現機率 +15%，ESG 事件卡花費減半，每拿一張 ESG 卡 +30 元',grind:'打工金額 ×1.3（困難版 ×1.4）',athlete:JOBS[k].d}[k]};
-let RT=null;const RN=()=>{if(RT&&RT.mode==='play'&&RT.i<RT.a.length)return RT.a[RT.i++];const v=Math.random();if(RT&&RT.mode==='rec')RT.a.push(v);return v};
+let RT=null,RNS=null;const RN=()=>{if(RT&&RT.mode==='play'&&RT.i<RT.a.length)return RT.a[RT.i++];const v=RNS?RNS():Math.random();if(RT&&RT.mode==='rec')RT.a.push(v);return v};
 const jobFood=()=>{const p=G&&G.players?G.players[G.turn]:null;return p&&p.job==='foodie'?(G.diff==='hard'?.45:.4):1};
 function hapAdj(p,d){return d}
 function drawPick(pool){const p=P();if(p&&p.job==='green'){const es=pool.filter(c=>c.esg);if(es.length&&es.length<pool.length){const b=es.length/pool.length;if(Math.random()<(G.days<=7?.15:.225)/(1-b))return pick(es)}}return pick(pool)}
@@ -1892,13 +1892,18 @@ function endRoom(){const el=$('endFame');if(!el||!G||!G.room||G.sample||G.phase!
  el.innerHTML=rmListHTML(Object.entries(LVROWS).map(([k,v])=>({...v,me:k===FBUID})))+'<p class="save">想看歷史前 5 名，請按下面的「名人堂」。</p>'}
 function loadFame(el,first){if(el===$('endFame')){const t=el.previousElementSibling;if(G&&G.room&&!G.sample){liveOn();return endRoom()}if(t)t.textContent='名人堂・歷史前 5 名'}return loadFame0(el,first)}
 /* ===== 自動更新：打開網頁或回到報名表時，發現有新版就自動換成新版（網址不變） ===== */
-var APPVER='20261215e';
+var APPVER='20261215f';
 async function verCheck(){try{if(!$('ovStart'))return;
  const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();const v=String(j&&j.v||'');
  if(!v||v===APPVER)return;const k='mdUpd_'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');
  const u=new URL(location.href);u.searchParams.set('v',v);location.replace(u.toString())}catch(e){}}
 verCheck();
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&(!G||G.sample||G.phase===5||!$('ovStart').hidden))verCheck()});
+
+/* ===== 同房間共用新聞與股市 ===== */
+function rnHash(s){let h=2166136261>>>0;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)>>>0}return h}
+function rnSeed(){const sid=G&&!G.sample&&G.room&&G.room.sid;if(!sid){RNS=null;return}let a=rnHash(sid+'|'+G.day+'|'+(G.diff||'')+'|'+G.days);
+ RNS=()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296}}
 
 }
 </script>
