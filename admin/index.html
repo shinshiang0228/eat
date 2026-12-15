@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>月底了⋯我要吃飯｜後台</title>
+<style>
+:root{--bg:#fff8e6;--card:#fffdf7;--ink:#2b2118;--mute:#7a6a58;--line:#e6d8bf;--yolk:#ffc933;--red:#d93a22;--green:#3f8f4f;--blue:#2e6fb5}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:14px}
+button,input,select{font:inherit}
+.top{background:var(--yolk);border-bottom:3px solid var(--ink);padding:12px 20px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.top h1{margin:0;font-size:20px;font-weight:900}
+.top .sp{flex:1}
+.who{font-size:13px}
+.btn{border:2px solid var(--ink);border-radius:10px;background:#fff;padding:6px 12px;cursor:pointer;font-weight:700}
+.btn.red{background:var(--red);color:#fff}
+.btn:disabled{opacity:.5}
+.wrap{display:flex;min-height:calc(100vh - 60px)}
+nav{width:180px;flex:none;border-right:2px solid var(--line);padding:14px 10px;display:flex;flex-direction:column;gap:4px;background:var(--card)}
+nav button{text-align:left;border:0;background:none;padding:10px 12px;border-radius:10px;cursor:pointer;font-weight:700;color:var(--mute)}
+nav button.on{background:var(--yolk);color:var(--ink)}
+main{flex:1;padding:20px;min-width:0}
+h2{margin:0 0 12px;font-size:20px}
+h3{margin:0 0 10px;font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;margin-bottom:16px}
+.kpi{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px 14px}
+.kpi small{color:var(--mute);display:block}
+.kpi b{font-size:26px;font-weight:900;display:block;margin-top:2px}
+.kpi i{font-style:normal;color:var(--mute);font-size:12px}
+.row2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px;margin-bottom:16px}
+.box{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:14px}
+.bars{display:flex;align-items:flex-end;gap:6px;height:160px;padding-top:10px}
+.bar{flex:1;display:flex;flex-direction:column-reverse;align-items:stretch;min-width:12px;position:relative}
+.bar span{display:block}
+.bar .ok{background:var(--green)}.bar .ko{background:var(--red)}.bar .ab{background:#c9b89a}
+.bar em{position:absolute;bottom:-18px;left:50%;transform:translateX(-50%);font-size:10px;color:var(--mute);font-style:normal;white-space:nowrap}
+.bar u{position:absolute;top:-16px;left:50%;transform:translateX(-50%);font-size:10px;text-decoration:none}
+.legend{display:flex;gap:12px;font-size:12px;color:var(--mute);margin-top:24px}
+.legend span:before{content:"";display:inline-block;width:10px;height:10px;margin-right:4px;vertical-align:-1px}
+.legend .l1:before{background:var(--green)}.legend .l2:before{background:var(--red)}.legend .l3:before{background:#c9b89a}
+.hb{display:grid;grid-template-columns:110px 1fr 70px;gap:6px;align-items:center;margin:6px 0;font-size:13px}
+.hb div{height:14px;background:#efe3cc;border-radius:7px;overflow:hidden}
+.hb div i{display:block;height:100%;background:var(--red)}
+.hb.g div i{background:var(--blue)}
+table{width:100%;border-collapse:collapse;background:var(--card);font-size:13px}
+th,td{padding:8px 8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{background:#f6ead2;position:sticky;top:0;cursor:pointer}
+td.n,th.n{text-align:right}
+tr.det td{white-space:normal;background:#fffaf0}
+.tw{overflow:auto;max-height:70vh;border:2px solid var(--line);border-radius:12px}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;align-items:center}
+.tools input,.tools select{border:2px solid var(--line);border-radius:8px;padding:6px 8px;background:#fff}
+.ok{color:var(--green);font-weight:700}.ko{color:var(--red);font-weight:700}.ab{color:var(--mute)}
+a.nm{color:var(--blue);cursor:pointer;text-decoration:underline}
+.note{color:var(--mute);font-size:12px;margin:6px 0 0}
+.center{max-width:420px;margin:80px auto;text-align:center;background:var(--card);border:3px solid var(--ink);border-radius:18px;padding:28px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{background:#f6ead2;border-radius:20px;padding:3px 10px;font-size:12px}
+@media(max-width:760px){.wrap{flex-direction:column}nav{width:auto;flex-direction:row;overflow-x:auto;border-right:0;border-bottom:2px solid var(--line)}nav button{white-space:nowrap}main{padding:12px}}
+</style>
+</head>
+<body>
+<div class="top"><h1>🍜 月底了⋯我要吃飯・後台</h1><span class="sp"></span><span class="who" id="who"></span><button class="btn" id="reload" hidden>重新整理資料</button><button class="btn" id="out" hidden>登出</button></div>
+<div id="gate" class="center"><h2>管理者登入</h2><p>只有指定的 Google 帳號可以看後台資料。</p><button class="btn red" id="login">用 Google 登入</button><p class="note" id="gmsg"></p></div>
+<div class="wrap" id="app" hidden>
+ <nav id="nav">
+  <button data-p="ov" class="on">📊 總覽</button><button data-p="gm">📋 遊戲紀錄</button><button data-p="pl">🧑‍🎓 玩家分析</button><button data-p="rm">🏠 房間紀錄</button><button data-p="fm">🏆 名人堂管理</button><button data-p="ex">⬇️ 匯出報表</button>
+ </nav>
+ <main id="main"></main>
+</div>
+<script src="../firebase-config.js"></script>
+<script type="module">
+import {initializeApp} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js';
+import {getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,signOut,onAuthStateChanged,connectAuthEmulator,signInWithCredential} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js';
+import {getDatabase,ref,get,remove,query,orderByChild,limitToLast,connectDatabaseEmulator} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js';
+window.FB={initializeApp,getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,signOut,onAuthStateChanged,connectAuthEmulator,signInWithCredential,getDatabase,ref,get,remove,query,orderByChild,limitToLast,connectDatabaseEmulator};
+</script>
+<script type="module">
+(()=>{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const N=x=>Number.isFinite(+x)?Math.round(+x):0;
+const fmt=n=>N(n).toLocaleString('en-US');
+const pct=(a,b)=>b?Math.round(a/b*100)+'%':'—';
+const tw=t=>{try{return new Intl.DateTimeFormat('zh-TW',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date(t))}catch(e){return''}};
+const twDay=t=>{try{return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(t))}catch(e){return''}};
+const JOBS={banker:'🏦 銀行家',analyst:'📈 少年股神',green:'🌱 環境學家',worker:'💪 大學牲',athlete:'🏃 體育生',foodie:'🍔 吃貨'};
+const jobName=k=>JOBS[k]||k||'—';
+const mins=ms=>ms?Math.max(1,Math.round(ms/60000))+' 分':'—';
+const app=FB.initializeApp(FBCFG),auth=FB.getAuth(app),db=FB.getDatabase(app);
+if(FBCFG.emu){FB.connectAuthEmulator(auth,'http://'+FBCFG.emu+':9099',{disableWarnings:true});FB.connectDatabaseEmulator(db,FBCFG.emu,9000)}
+let GAMES=[],ROWS=[],ROOMS={},RP={},FAME={hard:{},normal:{}},PAGE='ov';
+$('login').onclick=async()=>{$('gmsg').textContent='';try{await FB.signInWithPopup(auth,new FB.GoogleAuthProvider())}catch(e){if(e&&/popup/.test(e.code||'')){try{await FB.signInWithRedirect(auth,new FB.GoogleAuthProvider())}catch(x){$('gmsg').textContent='登入失敗：'+(x.code||x.message)}}else $('gmsg').textContent='登入失敗：'+(e.code||e.message)}};
+$('out').onclick=()=>FB.signOut(auth);
+$('reload').onclick=()=>load();
+FB.getRedirectResult(auth).catch(()=>{});
+FB.onAuthStateChanged(auth,u=>{
+ if(!u||u.isAnonymous){$('gate').hidden=false;$('app').hidden=true;$('out').hidden=true;$('reload').hidden=true;$('who').textContent='';return}
+ $('who').textContent=u.email||'';$('out').hidden=false;$('reload').hidden=false;load()});
+async function load(){
+ $('gmsg').textContent='讀取資料中⋯';
+ try{
+  const [g,r,p,fh,fn]=await Promise.all([FB.get(FB.ref(db,'games')),FB.get(FB.ref(db,'rooms')),FB.get(FB.ref(db,'roomPlayers')),FB.get(FB.ref(db,'fame/hard')),FB.get(FB.ref(db,'fame/normal'))]);
+  GAMES=[];g.forEach(c=>{const v=c.val();if(v&&typeof v==='object')GAMES.push({id:c.key,...v})});GAMES.sort((a,b)=>N(b.t)-N(a.t));
+  ROOMS=r.val()||{};RP=p.val()||{};FAME={hard:fh.val()||{},normal:fn.val()||{}};
+  ROWS=[];GAMES.forEach(gm=>(Array.isArray(gm.players)?gm.players:Object.values(gm.players||{})).forEach((q,i)=>{if(!q||typeof q!=='object')return;
+   const res=gm.status!=='完成'?'中途放棄':q.broke?'破產出局':'撐完';
+   ROWS.push({gid:gm.id,i,t:N(gm.t),name:String(q.name||'？'),uid:gm.uid||'',mode:gm.mode||'',diff:gm.diff||'',room:gm.room||'',days:N(gm.days),day:N(q.endDay||gm.day),assets:N(q.assets),hunger:N(q.hunger),happy:N(q.happy),score:N(q.score),esg:N(q.esg),pnl:N(q.pnl),title:q.title||'',res,job:q.job,ins:q.ins,sick:q.sick,spend:q.spend,earn:q.earn,invCost:q.invCost,why:q.why||'',dur:N(gm.dur),np:N(gm.np||1),rich:q.job!==undefined})}));
+  $('gate').hidden=true;$('app').hidden=false;$('gmsg').textContent='';show(PAGE)
+ }catch(e){$('gate').hidden=false;$('app').hidden=true;$('gmsg').textContent=e&&/permission/i.test(e.code||e.message||'')?'這個帳號沒有後台權限。請改用指定的 Google 帳號登入。':'讀取失敗：'+(e.code||e.message)}}
+document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>show(b.dataset.p));
+function show(p){PAGE=p;document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.p===p));({ov,gm,pl,rm,fm,ex})[p]()}
+/* ---------- 總覽 ---------- */
+function ov(){
+ const today=twDay(Date.now()),fin=ROWS.filter(r=>r.res!=='中途放棄'),todayN=GAMES.filter(g=>twDay(N(g.t))===today).length;
+ const players=new Set(ROWS.map(r=>r.uid+'|'+r.name)).size;
+ const roomSet=new Set([...Object.keys(ROOMS).map(k=>ROOMS[k]&&ROOMS[k].sid).filter(Boolean)]);
+ const sv=d=>{const a=fin.filter(r=>r.diff===d);return[a.filter(r=>r.res==='撐完').length,a.length]};
+ const [hs,ht]=sv('困難'),[ns,nt]=sv('普通');
+ const done=fin.filter(r=>r.res==='撐完'),avgA=done.length?done.reduce((a,r)=>a+r.assets,0)/done.length:0;
+ const dg=GAMES.filter(g=>N(g.dur)>0&&g.status==='完成'),avgD=dg.length?dg.reduce((a,g)=>a+N(g.dur),0)/dg.length:0;
+ const rich=fin.filter(r=>r.rich),insd=rich.filter(r=>r.ins),insOk=insd.filter(r=>r.res==='撐完').length,unins=rich.filter(r=>!r.ins),uninsOk=unins.filter(r=>r.res==='撐完').length;
+ // 每日
+ const days=[];for(let k=13;k>=0;k--){const d=twDay(Date.now()-k*864e5);days.push({d,ok:0,ko:0,ab:0})}
+ ROWS.forEach(r=>{const x=days.find(z=>z.d===twDay(r.t));if(x){if(r.res==='撐完')x.ok++;else if(r.res==='破產出局')x.ko++;else x.ab++}});
+ const mx=Math.max(1,...days.map(x=>x.ok+x.ko+x.ab));
+ // 出局
+ const ko=fin.filter(r=>r.res==='破產出局'),why={};ko.forEach(r=>{const w=cause(r.why);why[w]=(why[w]||0)+1});
+ const dayH={};ko.forEach(r=>{if(r.day)dayH[r.day]=(dayH[r.day]||0)+1});
+ const whyL=Object.entries(why).sort((a,b)=>b[1]-a[1]),dayL=Object.entries(dayH).sort((a,b)=>b[1]-a[1]).slice(0,6);
+ const kmx=Math.max(1,...whyL.map(x=>x[1])),dmx=Math.max(1,...dayL.map(x=>x[1]));
+ // 理財學習
+ const bought=rich.filter(r=>r.invCost>0),earned=bought.filter(r=>r.pnl>0);
+ const avgE=fin.length?(fin.reduce((a,r)=>a+r.esg,0)/fin.length).toFixed(1):'—',green=fin.filter(r=>/永續/.test(r.title)).length;
+ $('main').innerHTML=`<h2>總覽</h2>
+ <div class="grid">
+  ${kpi('總場數',fmt(GAMES.length),`今天 ${todayN} 場`)}
+  ${kpi('不重複玩家',fmt(players),`共 ${fmt(ROWS.length)} 人次`)}
+  ${kpi('連線房間',fmt(roomSet.size),'目前保存的房間數')}
+  ${kpi('撐完率・困難',pct(hs,ht),`${hs}/${ht} 人`)}
+  ${kpi('撐完率・普通',pct(ns,nt),`${ns}/${nt} 人`)}
+  ${kpi('平均總資產',fmt(avgA)+' 元','撐完的玩家')}
+  ${kpi('平均遊玩時間',avgD?mins(avgD):'—',`有計時資料 ${dg.length} 場`)}
+  ${kpi('保險投保率',pct(insd.length,rich.length),`投保者撐完 ${pct(insOk,insd.length)}・沒保 ${pct(uninsOk,unins.length)}`)}
+ </div>
+ <div class="row2">
+  <div class="box"><h3>每日人次（最近 14 天）</h3><div class="bars">${days.map(x=>{const t=x.ok+x.ko+x.ab;return`<div class="bar" title="${x.d}：撐完 ${x.ok}、出局 ${x.ko}、放棄 ${x.ab}" style="height:${t/mx*100}%"><span class="ok" style="flex:${x.ok}"></span><span class="ko" style="flex:${x.ko}"></span><span class="ab" style="flex:${x.ab}"></span>${t?`<u>${t}</u>`:''}<em>${x.d.slice(5)}</em></div>`}).join('')}</div>
+   <div class="legend"><span class="l1">撐完</span><span class="l2">破產出局</span><span class="l3">中途放棄</span></div></div>
+  <div class="box"><h3>出局原因（共 ${ko.length} 人）</h3>${whyL.length?whyL.map(([k,v])=>hb(k,v,kmx,pct(v,ko.length))).join(''):'<p class="note">還沒有人出局。</p>'}
+   <h3 style="margin-top:14px">最常出局的天數</h3>${dayL.length?dayL.map(([k,v])=>hb('第 '+k+' 天',v,dmx,v+' 人','g')).join(''):'<p class="note">—</p>'}</div>
+ </div>
+ <div class="box"><h3>理財學習指標</h3><div class="grid" style="margin:0">
+  ${kpi('有買股票的比例',pct(bought.length,rich.length),`${bought.length}/${rich.length} 人`)}
+  ${kpi('投資賺錢的比例',pct(earned.length,bought.length),'有買股票的人裡面')}
+  ${kpi('平均 ESG 分數',avgE,'')}
+  ${kpi('永續生活家',fmt(green)+' 人','拿到永續稱號')}
+ </div><p class="note">保險、職業、股票、花費、遊玩時間、出局原因是 12/15 之後新版才開始記錄，之前的場次沒有這些資料，只算在有資料的人裡。</p></div>`}
+const kpi=(a,b,c)=>`<div class="kpi"><small>${a}</small><b>${b}</b><i>${c}</i></div>`;
+const hb=(k,v,mx,t,c)=>`<div class="hb ${c||''}"><span>${esc(k)}</span><div><i style="width:${v/mx*100}%"></i></div><span style="text-align:right">${t}</span></div>`;
+function cause(w){w=String(w||'');if(!w)return'（舊紀錄，沒有原因）';if(/醫藥費|生病|感冒|流感|骨折/.test(w))return'付不出醫藥費';if(/憂鬱|諮商/.test(w))return'憂鬱症付不出';if(/錢用光/.test(w))return'錢用光';if(/吃|飯/.test(w))return'沒錢吃飯';return'其他'}
+/* ---------- 遊戲紀錄 ---------- */
+let GQ={q:'',mode:'',diff:'',res:'',sort:'t',dir:-1},OPEN=new Set();
+function gm(){
+ $('main').innerHTML=`<h2>遊戲紀錄</h2><div class="tools"><input id="q" placeholder="搜尋名字或房間碼" value="${esc(GQ.q)}">
+ <select id="fm"><option value="">全部模式</option><option>試玩版</option><option>完整版</option></select>
+ <select id="fd"><option value="">全部難度</option><option>困難</option><option>普通</option></select>
+ <select id="fr"><option value="">全部結果</option><option>撐完</option><option>破產出局</option><option>中途放棄</option></select>
+ <button class="btn" id="xl">匯出 Excel（CSV）</button><span class="note" id="cnt"></span></div><div class="tw"><table><thead><tr>
+ ${[['t','時間'],['name','名字'],['mode','模式／難度'],['room','房間'],['day','天數','n'],['assets','總資產','n'],['hunger','飢餓','n'],['happy','幸福','n'],['score','分數','n'],['res','結果']].map(([k,l,c])=>`<th data-k="${k}" class="${c||''}">${l}${GQ.sort===k?(GQ.dir<0?' ▼':' ▲'):''}</th>`).join('')}
+ </tr></thead><tbody id="gb"></tbody></table></div>`;
+ $('fm').value=GQ.mode;$('fd').value=GQ.diff;$('fr').value=GQ.res;
+ $('q').oninput=e=>{GQ.q=e.target.value;gdraw()};$('fm').onchange=e=>{GQ.mode=e.target.value;gdraw()};$('fd').onchange=e=>{GQ.diff=e.target.value;gdraw()};$('fr').onchange=e=>{GQ.res=e.target.value;gdraw()};
+ document.querySelectorAll('th[data-k]').forEach(th=>th.onclick=()=>{const k=th.dataset.k;GQ.dir=GQ.sort===k?-GQ.dir:-1;GQ.sort=k;gm()});
+ $('xl').onclick=()=>csv('遊戲紀錄',gfilter(),GCOLS);gdraw()}
+function gfilter(){const q=GQ.q.trim().toLowerCase();return ROWS.filter(r=>(!q||r.name.toLowerCase().includes(q)||r.room.includes(q))&&(!GQ.mode||r.mode===GQ.mode)&&(!GQ.diff||r.diff===GQ.diff)&&(!GQ.res||r.res===GQ.res)).sort((a,b)=>{const x=a[GQ.sort],y=b[GQ.sort];return(typeof x==='number'?x-y:String(x).localeCompare(String(y),'zh-Hant'))*GQ.dir})}
+function gdraw(){const a=gfilter();$('cnt').textContent=`共 ${a.length} 筆`;
+ $('gb').innerHTML=a.slice(0,500).map(r=>{const k=r.gid+'_'+r.i;return`<tr><td>${tw(r.t)}</td><td><a class="nm" data-k="${k}">${esc(r.name)}</a></td><td>${esc(r.mode)}・${esc(r.diff)}</td><td>${esc(r.room)||'—'}</td><td class="n">${r.day}/${r.days}</td><td class="n">${fmt(r.assets)}</td><td class="n">${r.hunger}</td><td class="n">${r.happy}</td><td class="n">${r.res==='破產出局'?'—':r.score}</td><td class="${r.res==='撐完'?'ok':r.res==='破產出局'?'ko':'ab'}">${r.res}</td></tr>${OPEN.has(k)?`<tr class="det"><td colspan="10">${detail(r)}</td></tr>`:''}`}).join('')||'<tr><td colspan="10">沒有符合的紀錄</td></tr>';
+ document.querySelectorAll('a.nm').forEach(x=>x.onclick=()=>{const k=x.dataset.k;OPEN.has(k)?OPEN.delete(k):OPEN.add(k);gdraw()})}
+function detail(r){if(!r.rich)return`<div class="chips"><span class="chip">稱號：${esc(r.title)||'—'}</span><span class="chip">股票損益：${fmt(r.pnl)}</span><span class="chip">ESG：${r.esg} 分</span></div><p class="note">這是舊版的紀錄，沒有職業、保險、花費和遊玩時間的資料。</p>`;
+ const sp=r.spend||{},tot=['food','bill','event','med','ins'].reduce((a,k)=>a+N(sp[k]),0),L={food:'食物',bill:'固定支出',event:'事件意外',med:'醫藥',ins:'保險'};
+ return`<div class="chips"><span class="chip">職業：${esc(jobName(r.job))}</span><span class="chip">保險：${r.ins?'有買':'沒買'}</span><span class="chip">生病：${N(r.sick)} 次</span><span class="chip">股票：投入 ${fmt(r.invCost)}・損益 ${r.pnl>=0?'+':''}${fmt(r.pnl)}</span><span class="chip">ESG：${r.esg} 分</span><span class="chip">稱號：${esc(r.title)||'—'}</span><span class="chip">打工＋收入：${fmt(r.earn)}</span><span class="chip">遊玩時間：${mins(r.dur)}</span>${r.why?`<span class="chip">出局：${esc(r.why)}</span>`:''}</div>
+ <div style="margin-top:8px">${Object.keys(L).map(k=>hb(L[k],N(sp[k]),Math.max(1,tot),fmt(sp[k])+'（'+pct(N(sp[k]),tot)+'）','g')).join('')}</div>`}
+const GCOLS=[['時間',r=>tw(r.t)],['名字',r=>r.name],['模式',r=>r.mode],['難度',r=>r.diff],['房間',r=>r.room],['結束天數',r=>r.day],['總天數',r=>r.days],['總資產',r=>r.assets],['飢餓',r=>r.hunger],['幸福',r=>r.happy],['分數',r=>r.res==='破產出局'?'':r.score],['結果',r=>r.res],['稱號',r=>r.title],['ESG',r=>r.esg],['股票損益',r=>r.pnl],['股票投入',r=>r.rich?r.invCost:''],['職業',r=>r.rich?jobName(r.job):''],['保險',r=>r.rich?(r.ins?'有':'沒有'):''],['生病次數',r=>r.rich?N(r.sick):''],['食物花費',r=>r.rich?N((r.spend||{}).food):''],['固定支出',r=>r.rich?N((r.spend||{}).bill):''],['事件意外',r=>r.rich?N((r.spend||{}).event):''],['醫藥',r=>r.rich?N((r.spend||{}).med):''],['保費',r=>r.rich?N((r.spend||{}).ins):''],['收入',r=>r.rich?N(r.earn):''],['遊玩分鐘',r=>r.dur?Math.round(r.dur/60000):''],['出局原因',r=>r.why]];
+function csv(name,rows,cols){const q=v=>{v=String(v??'');return/[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+ const t='﻿'+[cols.map(c=>q(c[0])).join(',')].concat(rows.map(r=>cols.map(c=>q(c[1](r))).join(','))).join('\r\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv;charset=utf-8'}));a.download=`月底了我要吃飯_${name}_${twDay(Date.now())}.csv`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+/* ---------- 玩家分析 ---------- */
+function players(){const m={};ROWS.forEach(r=>{const k=r.name;const x=m[k]||(m[k]={name:k,n:0,ok:0,ko:0,ab:0,best:0,assets:0,last:0,rooms:new Set()});x.n++;if(r.res==='撐完'){x.ok++;x.best=Math.max(x.best,r.score);x.assets=Math.max(x.assets,r.assets)}else if(r.res==='破產出局')x.ko++;else x.ab++;x.last=Math.max(x.last,r.t);if(r.room)x.rooms.add(r.room)});return Object.values(m).sort((a,b)=>b.n-a.n||b.best-a.best)}
+function pl(){const a=players();$('main').innerHTML=`<h2>玩家分析</h2><p class="note" style="margin-bottom:10px">依名字合併（不同人取同名會算在一起）。共 ${a.length} 位。</p><div class="tools"><button class="btn" id="xp">匯出 Excel（CSV）</button></div><div class="tw"><table><thead><tr><th>名字</th><th class="n">玩了幾場</th><th class="n">撐完</th><th class="n">破產</th><th class="n">放棄</th><th class="n">撐完率</th><th class="n">最高分</th><th class="n">最高資產</th><th class="n">連線房間數</th><th>最後一次</th></tr></thead><tbody>${a.map(x=>`<tr><td>${esc(x.name)}</td><td class="n">${x.n}</td><td class="n">${x.ok}</td><td class="n">${x.ko}</td><td class="n">${x.ab}</td><td class="n">${pct(x.ok,x.ok+x.ko)}</td><td class="n">${x.best||'—'}</td><td class="n">${x.assets?fmt(x.assets):'—'}</td><td class="n">${x.rooms.size}</td><td>${tw(x.last)}</td></tr>`).join('')}</tbody></table></div>`;
+ $('xp').onclick=()=>csv('玩家分析',a,PCOLS)}
+const PCOLS=[['名字',x=>x.name],['場數',x=>x.n],['撐完',x=>x.ok],['破產',x=>x.ko],['放棄',x=>x.ab],['撐完率',x=>pct(x.ok,x.ok+x.ko)],['最高分',x=>x.best],['最高資產',x=>x.assets],['連線房間數',x=>x.rooms.size],['最後一次',x=>tw(x.last)]];
+/* ---------- 房間紀錄 ---------- */
+function rooms(){return Object.entries(ROOMS).map(([code,v])=>{const ps=Object.values(RP[v&&v.sid]||{}).filter(p=>p&&typeof p==='object');const host=(RP[v&&v.sid]||{})[v&&v.host]||{};return{code,created:N(v&&v.created),mode:v&&v.mode==='full'?'完整版':'試玩版',diff:v&&v.diff==='normal'?'普通':'困難',timer:N(host.timer),started:!!host.started,ps}}).sort((a,b)=>b.created-a.created)}
+function rm(){const a=rooms();$('main').innerHTML=`<h2>房間紀錄</h2><p class="note" style="margin-bottom:10px">房間碼 24 小時後可以被重新使用，所以這裡只看得到每個房間碼最近一次的房間。</p><div class="tw"><table><thead><tr><th>開房時間</th><th>房間碼</th><th>模式／難度</th><th>計時</th><th class="n">人數</th><th>玩家（分數・狀態）</th></tr></thead><tbody>${a.map(r=>`<tr><td>${tw(r.created)}</td><td>${esc(r.code)}</td><td>${r.mode}・${r.diff}</td><td>${r.timer?r.timer+' 秒':'不計時'}</td><td class="n">${r.ps.length}</td><td style="white-space:normal">${r.ps.sort((x,y)=>N(y.score)-N(x.score)).map(p=>`<span class="chip">${esc(p.name)}・${p.status==='破產'?'破產':N(p.score)+' 分'}・${esc(p.status)}</span>`).join(' ')||'—'}</td></tr>`).join('')||'<tr><td colspan="6">還沒有房間</td></tr>'}</tbody></table></div>`}
+/* ---------- 名人堂管理 ---------- */
+function fm(){const L=[];['hard','normal'].forEach(k=>Object.entries(FAME[k]).forEach(([id,v])=>L.push({k,id,...v})));L.sort((a,b)=>(a.k>b.k?1:-1)||N(b.score)-N(a.score));
+ $('main').innerHTML=`<h2>名人堂管理</h2><p class="note" style="margin-bottom:10px">這裡是新網站寫進 Firebase 的名人堂紀錄。刪除後就不會再出現在名人堂（無法復原）。舊網站的名人堂紀錄是寫在網頁裡的，不在這裡。</p><div class="tw"><table><thead><tr><th>難度</th><th>名字</th><th>稱號</th><th class="n">分數</th><th class="n">總資產</th><th>模式</th><th>時間</th><th></th></tr></thead><tbody>${L.map(r=>`<tr><td>${r.k==='hard'?'困難':'普通'}</td><td>${esc(r.name)}</td><td>${esc(r.title)}</td><td class="n">${N(r.score)}</td><td class="n">${fmt(r.assets)}</td><td>${esc(r.mode)}</td><td>${tw(N(r.t))}</td><td><button class="btn" data-k="${r.k}" data-id="${esc(r.id)}">刪除</button></td></tr>`).join('')||'<tr><td colspan="8">還沒有紀錄</td></tr>'}</tbody></table></div>`;
+ document.querySelectorAll('button[data-id]').forEach(b=>b.onclick=async()=>{const r=L.find(x=>x.id===b.dataset.id);if(!confirm(`確定要把「${r.name}」${r.score} 分從名人堂刪除嗎？刪除後無法復原。`))return;b.disabled=true;try{await FB.remove(FB.ref(db,'fame/'+b.dataset.k+'/'+b.dataset.id));delete FAME[b.dataset.k][b.dataset.id];fm()}catch(e){b.disabled=false;alert('刪除失敗：'+(e.code||e.message))}})}
+/* ---------- 匯出報表 ---------- */
+function ex(){$('main').innerHTML=`<h2>匯出報表</h2><p class="note" style="margin-bottom:12px">檔案是 CSV 格式，直接用 Excel 打開就可以，中文不會亂碼。</p><div class="grid">
+ <div class="kpi"><small>每一位玩家每一場的完整紀錄</small><b style="font-size:18px">遊戲紀錄</b><button class="btn" id="e1" style="margin-top:8px">下載（${ROWS.length} 筆）</button></div>
+ <div class="kpi"><small>依名字合併的統計</small><b style="font-size:18px">玩家分析</b><button class="btn" id="e2" style="margin-top:8px">下載</button></div>
+ <div class="kpi"><small>每個連線房間的玩家與分數</small><b style="font-size:18px">房間紀錄</b><button class="btn" id="e3" style="margin-top:8px">下載</button></div>
+ <div class="kpi"><small>每天的人次與撐完率</small><b style="font-size:18px">每日統計</b><button class="btn" id="e4" style="margin-top:8px">下載</button></div></div>`;
+ $('e1').onclick=()=>csv('遊戲紀錄',ROWS,GCOLS);$('e2').onclick=()=>csv('玩家分析',players(),PCOLS);
+ $('e3').onclick=()=>{const L=[];rooms().forEach(r=>r.ps.forEach(p=>L.push({...r,p})));csv('房間紀錄',L,[['開房時間',x=>tw(x.created)],['房間碼',x=>x.code],['模式',x=>x.mode],['難度',x=>x.diff],['計時秒數',x=>x.timer||'不計時'],['名字',x=>x.p.name],['分數',x=>x.p.score],['總資產',x=>x.p.assets],['天數',x=>x.p.day],['狀態',x=>x.p.status]])};
+ $('e4').onclick=()=>{const m={};ROWS.forEach(r=>{const d=twDay(r.t);const x=m[d]||(m[d]={d,n:0,ok:0,ko:0,ab:0});x.n++;r.res==='撐完'?x.ok++:r.res==='破產出局'?x.ko++:x.ab++});csv('每日統計',Object.values(m).sort((a,b)=>a.d<b.d?1:-1),[['日期',x=>x.d],['人次',x=>x.n],['撐完',x=>x.ok],['破產出局',x=>x.ko],['中途放棄',x=>x.ab],['撐完率',x=>pct(x.ok,x.ok+x.ko)]])}}
+})();
+</script>
+</body>
+</html>
