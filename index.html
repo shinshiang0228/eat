@@ -600,6 +600,17 @@ body.fxGray main,body.fxGray .top,body.fxGray .strip{filter:grayscale(1) brightn
 .phs{border-radius:50%;object-fit:cover;vertical-align:middle;border:2px solid var(--ink);margin-right:6px;background:#fff}.av .phs{border:0;margin:0;display:block}.phav{cursor:pointer}.phx{border:0;background:none;font-size:15px;cursor:pointer;color:var(--mute);padding:0 4px}
 .fbx{border:2px solid var(--ink,#2b1d12);border-radius:12px;padding:10px 12px;background:#fffdf5}.fbg{display:flex;align-items:center;gap:12px;margin:6px 0}.fbgr{font-size:40px;font-weight:900;color:var(--red,#d93a22);line-height:1}.fbr{display:flex;align-items:center;gap:8px;font-size:13px;margin:5px 0}.fbr>span{width:86px;font-weight:700;white-space:nowrap}.fbb{flex:1;height:12px;background:#efe3cb;border:2px solid var(--ink,#2b1d12);border-radius:99px;overflow:hidden}.fbb i{display:block;height:100%}.fbr em{width:30px;text-align:right;font-style:normal;font-weight:900}.fbw{margin-top:8px;border:2px solid var(--red,#d93a22);background:#fff0ec;border-radius:10px;padding:8px 10px;font-size:13px;line-height:1.55}.fbw b{color:var(--red,#d93a22)}
 .stk{grid-template-columns:minmax(0,1fr) 120px auto!important}.stk svg{width:120px!important;height:44px!important;overflow:visible}.stk .pct{justify-self:end;font-size:11px;font-weight:900;color:#fff;border-radius:99px;padding:0 7px;white-space:nowrap}@media(max-width:600px){.stk{grid-template-columns:minmax(0,1fr) 96px auto!important}.stk svg{width:96px!important;height:36px!important}}
+/* 股市排版：字優先、走勢圖自動縮放；窄欄時走勢圖放到下面整排 */
+#stocks{container-type:inline-size}
+.stk{grid-template-columns:auto minmax(0,1fr) auto!important;grid-template-areas:"n g p" "c g t" "h h h";column-gap:10px!important}
+.stk>b{grid-area:n;white-space:nowrap}.stk>svg{grid-area:g;grid-row:auto!important;width:100%!important;max-width:150px;height:44px!important;justify-self:center;overflow:hidden!important}
+.stk .pr{grid-area:p}.stk .ch{grid-area:c}.stk .pct{grid-area:t}.stk .hold{grid-area:h}
+@container (max-width:380px){
+ .stk{grid-template-columns:minmax(0,1fr) auto!important;grid-template-areas:"n p" "c t" "g g" "h h"}
+ .stk>svg{max-width:none;height:52px!important;margin:2px 0}
+ .stk .hold{flex-wrap:wrap}.stk .tb{display:grid!important;grid-template-columns:repeat(4,1fr)!important;width:100%;margin-left:0!important}
+ .stk .tb button{padding:2px 4px}
+}
 #dmL{position:fixed;left:0;right:0;top:70px;height:210px;pointer-events:none;z-index:40;overflow:hidden}
 #dmL .dm{position:absolute;left:0;white-space:nowrap;font-weight:900;font-size:16px;padding:3px 12px 3px 4px;border-radius:99px;background:rgba(43,29,18,.78);color:#fff;display:flex;align-items:center;gap:6px;box-shadow:0 2px 0 rgba(0,0,0,.25)}
 #dmL .dm b{font-size:12px;opacity:.75;font-weight:700}#dmL .dm i{font-style:normal;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:12px;border:2px solid #fff;background:#d93a22;overflow:hidden;flex:none}#dmL .dm i img{width:100%;height:100%;object-fit:cover}
@@ -2039,7 +2050,7 @@ function endRoom(){const el=$('endFame');if(!el||!G||!G.room||G.sample||G.phase!
  el.innerHTML=rmListHTML(Object.entries(LVROWS).map(([k,v])=>({...v,me:k===FBUID})))+'<p class="save">想看歷史前 5 名，請按下面的「名人堂」。</p>'}
 function loadFame(el,first){if(el===$('endFame')){const t=el.previousElementSibling;if(G&&G.room&&!G.sample){liveOn();return endRoom()}if(t)t.textContent='名人堂・歷史前 5 名'}return loadFame0(el,first)}
 /* ===== 自動更新：打開網頁或回到報名表時，發現有新版就自動換成新版（網址不變） ===== */
-var APPVER='20261216k';
+var APPVER='20261216l';
 async function verCheck(){try{if(!$('ovStart'))return;
  const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();const v=String(j&&j.v||'');
  if(!v||v===APPVER)return;const k='mdUpd_'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');
