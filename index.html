@@ -873,6 +873,7 @@ body.fxGray main,body.fxGray .top,body.fxGray .strip{filter:grayscale(1) brightn
 <script src="firebase-config.js"></script>
 <script>
 {
+var TESTMODE=(()=>{try{return window.parent!==window&&/[?&]admtest\b/.test(location.search)&&/\/admin(\/|$)/.test(window.parent.location.pathname)}catch(e){return false}})(),TST={};
 const DIFFS={normal:{name:'普通',fm:1,hd:1,work:500,neg:1,pos:1,sick:1000,extra:{short:{},full:{}}},hard:{name:'困難',fm:1.2,hd:2,work:400,neg:1.3,pos:.8,sick:1200,extra:{short:{5:{n:'網路費',m:300}},full:{8:{n:'房租水電',m:1000},10:{n:'網路費',m:300},18:{n:'機車維修',m:1000},25:{n:'社團費',m:500},28:{n:'期末印刷',m:500}}}}};
 let DIFF='hard',D=DIFFS.hard;
 const r5=x=>Math.round(x/5)*5;
@@ -901,7 +902,7 @@ const workPay=()=>{const w=isNews('labor')?D.work+200:isNews('winter')?r5(D.work
 const esgW=()=>G&&G.days>7?1:2;
 const esgT=()=>G&&G.days>7?8:3;
 const esgPts=p=>Math.round(p.esg*esgW()*(p.job==='green'?(G.days>7?1.5:1):1))+(p.esgB||0);
-function rollNews(){try{rnSeed()}catch(e){}G.news=G.news||{};if(G.day<2||G.day>G.days)return;const pity=G.day>=4&&!G.news[G.day-1]&&!G.news[G.day-2];if(pity||RN()<NEWS_P)G.news[G.day]=NEWS[Math.floor(RN()*NEWS.length)].id}
+function rollNews(){try{rnSeed()}catch(e){}G.news=G.news||{};if(G.day<2||G.day>G.days)return;const pity=G.day>=4&&!G.news[G.day-1]&&!G.news[G.day-2];if(TST.news!==undefined?RN()<TST.news:(pity||RN()<NEWS_P))G.news[G.day]=NEWS[Math.floor(RN()*NEWS.length)].id}
 function showNews(then){const n=todayNews();if(!n||G.newsShown===G.day)return then();G.newsShown=G.day;sfx('news');G.log.unshift({d:G.day,t:`📰 今日新聞：${n.e} ${n.n}（${n.fx}）`,who:'新聞',c:''});render();
  $('newsBody').innerHTML=`<div style="font-size:14px">第 ${G.day} 天・今日新聞・${n.k}</div><div style="font-size:64px;line-height:1.1">${n.e}</div><h2 style="font-size:32px">${n.n}</h2><p style="margin:0">${n.d}</p><p class="warn" style="margin:0;font-size:18px">${n.fx}</p><p class="save">今天所有玩家都適用，明天就失效。</p><button class="btn red" id="newsGo">知道了</button>`;
  $('ovNews').hidden=false;sfx('card');$('newsGo').onclick=()=>{$('ovNews').hidden=true;then()}}
@@ -1092,7 +1093,8 @@ const P=()=>G.players[G.turn];
 function newGame(){
  const m=MODES[MODE];D=DIFFS[DIFF];G={stocks:mkStocks(),days:m.days,start:m.start,bills:{...m.bills,...D.extra[MODE]},diff:DIFF,cert:CERT||null,day:1,turn:-1,phase:0,card:null,sel:[],worked:false,log:[],uid:0,players:[]};
  for(let i=0;i<COUNT;i++){const p={name:(NAMES[i]||'').trim()||`玩家 ${i+1}`,color:COLORS[i],money:m.start,hunger:10,happy:10,esg:0,esgList:[],hand:[],skip:false,over:false,ins:null,later:[],lots:[],inv:{cost:0,out:0},spend:{食物:0,固定支出:0,事件意外:0,醫藥:0,保險:0},earn:0};for(let k=0;k<5;k++)p.hand.push(food());try{if(okPh(PHOTOS[i]))p.photo=PHOTOS[i]}catch(e){}G.players.push(p)}
- $('startLab').textContent=`${D.name}・起始 ${fmt(m.start)}`;nextTurn();
+ if(TESTMODE){G.admin=true;G.test=true;try{if(TST.pre)TST.pre(G)}catch(e){}TST.pre=null}
+ $('startLab').textContent=`${D.name}・起始 ${fmt(G.start)}`;nextTurn();
 }
 function food(){const f=pick(FOODS);return{...f,m:r5(f.m*D.fm*1.1),id:++G.uid}}
 function log(t){const p=P();G.log.unshift({d:G.day,t,who:p?p.name:'',c:p?p.color:'',pv:p&&/^(買進|賣出|放空|回補)|強制平倉|看了明天/.test(t)?G.turn:null})}
@@ -1159,7 +1161,7 @@ const illMax=()=>G.days<=7?1:2;
 function insTrack(p,full){const half=r5(full/2);p.sickN=(p.sickN||0)+1;if(p.ins)p.insSaved=(p.insSaved||0)+(full-half);else p.insMiss=(p.insMiss||0)+(full-half)}
 const coldFee=p=>{const f=illFee(500);return p.ins?r5(f/2):f};
 function rollIll(p){
- if(p.job==='athlete'||G.day<2||(p.ill||0)>=illMax()||Math.random()>=.10)return false;
+ if(p.job==='athlete'||G.day<2||(p.ill||0)>=illMax()||Math.random()>=(TST.ill??.10))return false;
  let r=Math.random(),k=ILL.find(x=>(r-=x.w)<0)||ILL[0];
  const full=illFee(k.m);G.illCard={...k,full,fee:p.ins?r5(full/2):full,no:(p.ill||0)+1};
  G.phase=8;sfx('sick');log(`${k.e} 突然${k.n}了！`);render();return true}
@@ -1316,7 +1318,7 @@ const CL=()=>typeof window!=='undefined'&&window.claude&&typeof window.claude.us
 function getDb(){if(!dbP)dbP=CL()?Promise.resolve(CL().use('db')).catch(()=>null):fbInit().then(ok=>ok?fbAdapter:null);return dbP}
 let OWNER=false,REAL=false,WRITER=false;
 async function checkOwner(){try{const u=CL()?await CL().use('user'):null;REAL=!!(u&&await u.isOwner());OWNER=REAL||!!(u&&await u.canEdit());let w=null;try{w=u?await u.can('data.write'):null}catch(e){}WRITER=OWNER||w!==false}catch(e){OWNER=false;REAL=false;WRITER=false}
- document.querySelectorAll('.ownerOnly').forEach(el=>el.hidden=!OWNER)}
+ if(TESTMODE)OWNER=true;document.querySelectorAll('.ownerOnly').forEach(el=>el.hidden=!OWNER)}
 const N=x=>Number.isFinite(+x)?Math.round(+x):0;
 function sendBtn(v){const b=$('sendScore');if(b)b.hidden=!v}
 function scoreText(rows){const mode=(G.days>7?'完整版':'試玩版')+' '+(DIFFS[G.diff]?DIFFS[G.diff].name:'');return '【月底了⋯我要吃飯】'+mode+'・'+dt(Date.now())+'\n'+rows.map((r,i)=>`${i+1}. ${String(r.p.name).slice(0,8)}｜${r.t[0]}｜${r.s.total<0?'破產':r.s.total+' 分'}｜資產 ${N(assets(r.p))}・幸福 ${N(r.p.happy)}・飢餓 ${N(Math.max(0,r.p.hunger))}・ESG ${N(esgPts(r.p))}・投資 ${N(pnl(r.p))}`).join('\n')}
@@ -1558,7 +1560,7 @@ function insReview(p){if(p.ins==null)return'';const prem=p.spend.保險||0,n=p.s
  const ms=p.insMiss||0,cost=insCost();return`<div><b>保險回顧</b>：<span class="${ms>cost?'dn':'up'}" style="font-weight:700">${n?`沒買保險，多花了 ${fmt(ms)} 元`:'沒買保險，也沒有生病，省下保費'}</span><span class="note">　${n?`生病 ${n} 次・保費只要 ${fmt(cost)} 元・${ms>cost?`買了反而省 ${fmt(ms-cost)} 元`:`買了也只會省 ${fmt(ms)} 元`}`:`省下 ${fmt(cost)} 元保費，這次運氣不錯`}</span></div>`}
 function preview(p,dm,dh,dp,full){const cp=capOf(p),h=full?cp:Math.min(cp,p.hunger+dh);return`<b>${fmt(p.money+dm)} 元</b>・飢餓 <b>${Math.max(0,h)}</b>・幸福 <b>${Math.min(cp,Math.max(0,p.happy+dp))}</b>`}
 function goFull(){try{if(document.fullscreenElement||document.webkitFullscreenElement)return;const e=document.documentElement,f=e.requestFullscreen||e.webkitRequestFullscreen;if(f){const r=f.call(e);if(r&&r.catch)r.catch(()=>{})}}catch(x){}}
-const SAVEK='mdSave1';
+const SAVEK=TESTMODE?'mdSaveTest':'mdSave1';
 function saveGame(){try{if(!G||G.sample||G.phase===5||G.turn<0||!G.players||!G.players.length){localStorage.removeItem(SAVEK);return}localStorage.setItem(SAVEK,JSON.stringify({v:1,t:Date.now(),G}))}catch(e){}}
 let svT=0;function saveSoon(){clearTimeout(svT);svT=setTimeout(saveGame,400)}
 function tryResume(){let d=null;try{d=JSON.parse(localStorage.getItem(SAVEK)||'null')}catch(e){return}
@@ -2067,7 +2069,7 @@ function endRoom(){const el=$('endFame');if(!el||!G||!G.room||G.sample||G.phase!
  el.innerHTML=rmListHTML(Object.entries(LVROWS).map(([k,v])=>({...v,me:k===FBUID})))+'<p class="save">想看歷史前 5 名，請按下面的「名人堂」。</p>'}
 function loadFame(el,first){if(el===$('endFame')){const t=el.previousElementSibling;if(G&&G.room&&!G.sample){liveOn();return endRoom()}if(t)t.textContent='名人堂・歷史前 5 名'}return loadFame0(el,first)}
 /* ===== 自動更新：打開網頁或回到報名表時，發現有新版就自動換成新版（網址不變） ===== */
-var APPVER='20261216s';
+var APPVER='20261217a';
 async function verCheck(){try{if(!$('ovStart'))return;
  const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();const v=String(j&&j.v||'');
  if(!v||v===APPVER)return;const k='mdUpd_'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');
@@ -2099,6 +2101,82 @@ function phSetup(){const box=$('names');if(!box)return;if(!Array.isArray(PHOTOS)
  let h=$('phHint');if(!h){h=document.createElement('p');h.id='phHint';h.className='save';box.after(h)}
  h.textContent='📷 點名字左邊的圓圈，可以放自己的照片當大頭貼（選填）。照片會縮成小圖，顯示在排行榜和公開的名人堂上。'}
 try{phSetup()}catch(e){}
+/* ===== 後台遊戲測試區（只在 /admin/ 裡用 iframe 打開時才會啟用；測試局一律不存紀錄） ===== */
+if(TESTMODE){try{
+ ROOM=null;$('ovCover').hidden=true;
+ {const st=document.createElement('style');st.textContent='#rmBox{display:none!important}';document.head.appendChild(st)}
+ const D0=JSON.parse(JSON.stringify(DIFFS)),PH={0:'準備',2:'抽卡',3:'吃飯',4:'檢查',5:'已結算',6:'買保險',7:'強制平倉',8:'生病',9:'等待'};
+ const vis=k=>{const e=$(k);return!!e&&!e.hidden};
+ const ok=()=>G&&!G.sample&&G.players&&G.players.length;
+ const strip=t=>String(t||'').replace(/<[^>]*>/g,'');
+ let AU=null;
+ function auStop(why){if(AU){clearTimeout(AU.t);const cb=AU.cb;AU=null;if(cb)try{cb(why)}catch(e){}}}
+ function auStep(){if(!AU)return;if(!ok())return auStop('沒有進行中的遊戲');
+  if(G.phase===5||vis('ovEnd'))return auStop('遊戲已結算');
+  if(G.day>AU.until)return auStop(`已玩完第 ${AU.until} 天`);
+  if(++AU.n>4000)return auStop('步數太多，先停下來');
+  const p=P(),btn=k=>{const b=document.querySelector('#'+k+' button');if(b)b.click()};
+  if(vis('ovAdmin'))$('ovAdmin').hidden=true;
+  else if(vis('ovQty'))$('ovQty').hidden=true;
+  else if(vis('ovPass'))$('passGo').click();
+  else if(vis('ovJob')){const bs=[...$('jobBody').querySelectorAll('button[data-j]')];(bs.find(b=>b.dataset.j===AU.job)||bs[Math.floor(Math.random()*bs.length)]).click()}
+  else if(vis('ovQuiz')){const g=$('qzGo');if(g)g.click();else{const bs=[...document.querySelectorAll('#qzBody .qzb')];if(bs.length)bs[Math.floor(Math.random()*bs.length)].click()}}
+  else if(['ovNews','ovBlue','ovDelist'].some(vis))btn(['ovNews','ovBlue','ovDelist'].find(vis));
+  else if(G.phase===8)seeDoctor();
+  else if(G.phase===6)insure(!!AU.ins);
+  else if(G.phase===7){if(p.money<needEat(p)&&hasPos(p))forceAll();leave7()}
+  else if(G.phase===2){if(!G.card){const fa=pileLocked(p,'fa'),ev=pileLocked(p,'ev');draw(fa?'ev':ev?'fa':(AU.pile==='ev'||AU.pile==='fa'?AU.pile:(Math.random()<.5?'ev':'fa')))}
+   else if(!G.card.done){const c=G.card;resolve(c.t==='fa'||(AU.accept==='yes'?true:AU.accept==='no'?false:p.money+N(c.m)>=0))}}
+  else if(G.phase===3){if(AU.work&&!G.worked&&!(p.noWork||[]).includes(G.day)&&p.hunger>(p.job==='athlete'?2:3))work();
+   else{const h=[...p.hand].sort((a,b)=>fp(a)-fp(b)),k=p.job==='athlete'?1:2,s=h.slice(0,k),c=s.reduce((a,f)=>a+fp(f),0);G.sel=s.length>=k&&(c<=0||c<=p.money)?s.map(f=>f.id):[];eat()}}
+  AU.t=setTimeout(auStep,AU.ms)}
+ function setP(p,k,v){const n=Math.round(+v);
+  if(k==='money')p.money=n;
+  else if(k==='hunger')p.hunger=Math.max(0,Math.min(capOf(p),n));
+  else if(k==='happy')p.happy=Math.max(0,Math.min(capOf(p),n));
+  else if(k==='esg'){const t=Math.max(0,n);while(p.esg<t){p.esg++;p.esgList.push('管理員測試')}while(p.esg>t){p.esg--;p.esgList.pop()}}
+  else if(k==='ins')p.ins=v==='null'?null:v==='1'||v===true;
+  else if(k==='over')p.over=v==='1'||v===true;
+  else if(k==='job'){if(v===''||v==null)delete p.job;else if(JOBS[v])p.job=v;if(p.job==='analyst'&&!(p.peek>0))p.peek=G&&G.days>7?4:3}
+  else if(k==='peek')p.peek=Math.max(0,n);
+  else if(k==='name')p.name=String(v).slice(0,8)||p.name;}
+ window.ADMT={
+  info(){return{jobs:Object.entries(JOBS).map(([k,j])=>[k,j.e+' '+j.n]),news:NEWS.map(n=>[n.id,n.e+' '+n.n,n.fx]),ill:ILL.map((k,i)=>[i,k.e+' '+k.n]),
+   events:EVENTS.map((c,i)=>['e'+i,c.n]),fates:FATES.map((c,i)=>['f'+i,c.n+(c.gold?'（金卡）':'')]),foods:FOODS.map((f,i)=>[i,f.n]),
+   rules:{normal:D0.normal,hard:D0.hard,ill:.1,news:NEWS_P},modes:{short:MODES.short.start,full:MODES.full.start},ver:APPVER}},
+  state(){if(!ok())return{started:false,auto:!!AU};const t=G.turn>=0?G.players[G.turn]:null;
+   return{started:true,auto:!!AU,day:G.day,days:G.days,phase:G.phase,phaseName:PH[G.phase]||String(G.phase),turn:G.turn,diff:G.diff,cert:G.cert||'',
+    news:(()=>{const n=todayNews();return n?n.e+' '+n.n+'（'+n.fx+'）':''})(),card:G.card?(G.card.n+(G.card.done?'（已處理）':'')):'',
+    players:G.players.map((p,i)=>({i,name:p.name,money:p.money,hunger:p.hunger,happy:p.happy,cap:capOf(p),esg:p.esg,ins:p.ins,over:!!p.over,job:p.job||'',peek:p.peek||0,assets:assets(p),
+     hand:p.hand.map(f=>f.n+' '+(p===t?fp(f):f.m)),stock:(G.stocks||[]).map((s,j)=>held(p,j)),ill:p.ill||0,later:(p.later||[]).length})),
+    stocks:G.stocks.map(s=>({n:s.n,price:s.price,open:s.open,tick:s.tick,delisted:!!s.delisted})),
+    log:G.log.slice(0,12).map(l=>`第 ${l.d} 天・${l.who||''}：${strip(l.t)}`),
+    rules:{work:D.work,fm:D.fm,hd:D.hd,neg:D.neg,pos:D.pos,ill:TST.ill??.1,news:TST.news??NEWS_P,timer:TIMER}}},
+  start(c){c=c||{};auStop();
+   ['ovStart','ovCover','ovPass','ovNews','ovBlue','ovJob','ovEnd','ovConfirm','ovQty','ovQuiz','ovAdmin','ovBoard','ovHelp','ovWait','ovLobby','ovRoom'].forEach(k=>{const e=$(k);if(e)e.hidden=true});
+   MODE=c.mode==='full'?'full':'short';DIFF=c.diff==='normal'?'normal':'hard';CERT=CERTS[c.cert]?c.cert:'';
+   COUNT=Math.max(1,Math.min(6,+c.count||1));NAMES=Array.from({length:6},(_,i)=>String((c.names||[])[i]||'').slice(0,8)||`測試${i+1}`);
+   TST.pre=g=>{if(c.money!==''&&c.money!=null&&isFinite(+c.money)){g.start=Math.round(+c.money);g.players.forEach(p=>p.money=g.start)}
+    g.players.forEach((p,i)=>{const j=(c.jobs||[])[i]||c.job;if(j&&JOBS[j]){p.job=j;if(j==='banker')p.money+=(g.days>7?5500:1000);if(j==='analyst')p.peek=g.days>7?4:3}
+     if(c.hunger!==''&&c.hunger!=null)setP(p,'hunger',c.hunger);if(c.happy!==''&&c.happy!=null)setP(p,'happy',c.happy);
+     if(c.ins==='1'||c.ins==='0')p.ins=c.ins==='1'})};
+   if(c.startDay>1){const sd=Math.round(+c.startDay);const pre=TST.pre;TST.pre=g=>{pre(g);g.day=Math.min(sd,g.days)}}
+   G=null;newGame();try{fxIntro()}catch(e){}return'已開新測試局'},
+  adm(a,v,x){if(!ok())return'請先開始一場測試局';admBuild();if(x)for(const k in x){const e=$(k);if(e)e.value=x[k]}admDo(a,v);const m=$('admMsg');$('ovAdmin').hidden=true;return m?m.textContent:''},
+  setP(i,k,v){if(!ok())return'請先開始一場測試局';const p=G.players[+i];if(!p)return'找不到玩家';G.admin=true;setP(p,k,v);render();return`已設定 ${p.name}`},
+  stock(i,v){if(!ok())return'請先開始一場測試局';const s=G.stocks[+i];if(!s)return'';if(s.delisted)return s.n+' 已下市';s.price=Math.max(0,Math.round(+v));s.hist[s.hist.length-1]=s.price;checkDelist();G.admin=true;render();showDelist(()=>{});return`${s.n} 股價改成 ${s.price}`},
+  rule(k,v){if(k==='reset'){for(const d in D0)Object.assign(DIFFS[d],JSON.parse(JSON.stringify(D0[d])));delete TST.ill;delete TST.news;TIMER=0;if(G)render();return'規則已還原預設'}
+   const n=+v;if(!isFinite(n))return'請輸入數字';
+   if(['work','fm','hd','neg','pos','sick'].includes(k)){D[k]=n;if(G)render();return`本局「${k}」改成 ${n}`}
+   if(k==='ill'){TST.ill=Math.max(0,Math.min(1,n));return`突然生病機率改成 ${Math.round(TST.ill*100)}%`}
+   if(k==='news'){TST.news=Math.max(0,Math.min(1,n));return`新聞出現機率改成 ${Math.round(TST.news*100)}%`}
+   if(k==='timer'){TIMER=Math.max(0,Math.round(n));return TIMER?`每步限時 ${TIMER} 秒`:'已關閉限時'}return''},
+  auto(o,cb){auStop();if(!ok())return'請先開始一場測試局';o=o||{};AU={...o,n:0,ms:Math.max(30,+o.ms||150),until:o.toEnd?999:G.day+Math.max(1,+o.days||1)-1,cb};G.admin=true;auStep();return'自動玩開始'},
+  stop(){const a=!!AU;auStop('手動停止');return a?'已停止':'沒有在自動玩'},
+  vis(k){return vis(k)}
+ };
+ try{window.parent.postMessage({admt:'ready'},location.origin)}catch(e){}
+}catch(e){console.error(e)}}
 
 }
 </script>
