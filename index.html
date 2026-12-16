@@ -402,7 +402,10 @@ details summary{cursor:pointer;font-weight:700}
 @keyframes cvPrint{from{transform:translateY(-100%)}to{transform:none}}
 @keyframes cvIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 @keyframes cvStamp{from{opacity:0;transform:scale(2.4) rotate(-16deg)}to{opacity:.85;transform:scale(1) rotate(-16deg)}}
-@keyframes cvTear{to{transform:translateY(-120%) rotate(-6deg);opacity:0}}
+@keyframes cvTear{0%{transform:none;opacity:1}18%{transform:translateY(6px) rotate(1.5deg);opacity:1}100%{transform:translate3d(0,-115%,0) rotate(-7deg);opacity:0}}
+#ovCover.tear .cvr{animation:cvTear .6s cubic-bezier(.45,0,.7,.2) forwards!important;will-change:transform,opacity;box-shadow:0 8px 16px rgba(0,0,0,.35)}
+#ovCover.tear .cvbg svg,#ovCover.tear .cvgo{animation-play-state:paused!important}
+#ovCover.out{transition:opacity .35s ease-out}
 @keyframes cvPulse{50%{transform:scale(1.03)}}
 @keyframes cvBl{50%{opacity:.3}}
 @media(prefers-reduced-motion:reduce){#ovCover *{animation:none!important;opacity:1}.cvst{transform:rotate(-16deg)}}
@@ -1635,7 +1638,7 @@ function renderHelp(){
 }
 function openHelp(tab){hTab=tab;hStep=0;$('ovHelp').hidden=false;renderHelp()}
 
-$('helpBtn').onclick=()=>openHelp('rules');{const cv=$('ovCover');if(cv&&!cv.hidden){setTimeout(()=>{if(!cv.hidden)sfx('print')},900);setTimeout(()=>{if(!cv.hidden)sfx('stamp')},3700)}$('cvSkip').onclick=()=>{if(!cv.classList.contains('skip'))sfx('stamp');cv.classList.add('skip')};$('cvGo').onclick=()=>{goFull();cv.classList.add('skip');cv.classList.add('tear');try{sfx('tear')}catch(e){}setTimeout(()=>cv.classList.add('out'),350);setTimeout(()=>{cv.hidden=true},800)};$('cvFame').onclick=()=>openBoard();$('cvTut').onclick=()=>openHelp('tut')}$('tutOpen').onclick=()=>openHelp('tut');
+$('helpBtn').onclick=()=>openHelp('rules');{const cv=$('ovCover');if(cv&&!cv.hidden){setTimeout(()=>{if(!cv.hidden)sfx('print')},900);setTimeout(()=>{if(!cv.hidden)sfx('stamp')},3700)}$('cvSkip').onclick=()=>{if(!cv.classList.contains('skip'))sfx('stamp');cv.classList.add('skip')};$('cvGo').onclick=()=>{if(cv.classList.contains('tear'))return;cv.classList.add('skip');requestAnimationFrame(()=>{cv.classList.add('tear');try{sfx('tear')}catch(e){}});setTimeout(()=>cv.classList.add('out'),480);setTimeout(()=>{cv.hidden=true;goFull()},860)};$('cvFame').onclick=()=>openBoard();$('cvTut').onclick=()=>openHelp('tut')}$('tutOpen').onclick=()=>openHelp('tut');
 $('tabTut').onclick=()=>{hTab='tut';renderHelp()};$('tabRules').onclick=()=>{hTab='rules';renderHelp()};
 $('tPrev').onclick=()=>{if(hStep>0){hStep--;renderHelp()}};
 $('tNext').onclick=()=>{if(hStep<TUT.length-1){hStep++;renderHelp()}else $('ovHelp').hidden=true};
@@ -1982,7 +1985,7 @@ function endRoom(){const el=$('endFame');if(!el||!G||!G.room||G.sample||G.phase!
  el.innerHTML=rmListHTML(Object.entries(LVROWS).map(([k,v])=>({...v,me:k===FBUID})))+'<p class="save">想看歷史前 5 名，請按下面的「名人堂」。</p>'}
 function loadFame(el,first){if(el===$('endFame')){const t=el.previousElementSibling;if(G&&G.room&&!G.sample){liveOn();return endRoom()}if(t)t.textContent='名人堂・歷史前 5 名'}return loadFame0(el,first)}
 /* ===== 自動更新：打開網頁或回到報名表時，發現有新版就自動換成新版（網址不變） ===== */
-var APPVER='20261216e';
+var APPVER='20261216f';
 async function verCheck(){try{if(!$('ovStart'))return;
  const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();const v=String(j&&j.v||'');
  if(!v||v===APPVER)return;const k='mdUpd_'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');
