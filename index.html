@@ -584,6 +584,8 @@ body.fxGray main,body.fxGray .top,body.fxGray .strip{filter:grayscale(1) brightn
 
 /* 連線房間 */
 #ovStart .sec.rm{counter-increment:none;background:#fff8e6}
+/* 淺色底的框框固定用淺色配色，深色模式字才看得清楚 */
+#ovStart .sec.rm,#dmBar,.qzb,.qzx{color-scheme:light;color:#2b1d12}
 #ovStart .sec.rm>b:before{content:"🌐";background:var(--yolk);color:var(--ink);font-size:16px}
 #rmOff .rmrow,#rmOn .rmrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
 #rmIn{width:7.5em;font:inherit;font-size:22px;font-weight:900;letter-spacing:6px;text-align:center;padding:6px 8px;border:2.5px solid var(--ink);border-radius:12px;background:var(--bg)}
@@ -2037,7 +2039,7 @@ function endRoom(){const el=$('endFame');if(!el||!G||!G.room||G.sample||G.phase!
  el.innerHTML=rmListHTML(Object.entries(LVROWS).map(([k,v])=>({...v,me:k===FBUID})))+'<p class="save">想看歷史前 5 名，請按下面的「名人堂」。</p>'}
 function loadFame(el,first){if(el===$('endFame')){const t=el.previousElementSibling;if(G&&G.room&&!G.sample){liveOn();return endRoom()}if(t)t.textContent='名人堂・歷史前 5 名'}return loadFame0(el,first)}
 /* ===== 自動更新：打開網頁或回到報名表時，發現有新版就自動換成新版（網址不變） ===== */
-var APPVER='20261216j';
+var APPVER='20261216k';
 async function verCheck(){try{if(!$('ovStart'))return;
  const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();const v=String(j&&j.v||'');
  if(!v||v===APPVER)return;const k='mdUpd_'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');
