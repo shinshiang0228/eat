@@ -717,7 +717,7 @@ body.fxGray main,body.fxGray .top,body.fxGray .strip{filter:grayscale(1) brightn
    <div class="sec"><b>幾個人玩？</b><div class="seg" id="count"></div><div class="names" id="names"></div><p class="save warn" id="nameHint" aria-live="polite"></p><p class="save ownerOnly" hidden>在你的裝置上玩時，名字和成績會存進紀錄，前 5 名會公開在名人堂，不會儲存其他資料。</p></div>
    <div class="sec"><b>遊戲長度</b><div class="mode" id="mode"><button class="on" data-m="short"><b>課堂試玩版</b>7 天・2,500 元</button><button data-m="full"><b>完整版</b>30 天・10,000 元</button></div></div>
       <div class="sec"><b>難度</b><div class="mode" id="diff"><button data-d="normal"><b>普通</b>原始規則</button><button class="on" data-d="hard"><b>困難</b>物價、飢餓、意外都加重</button></div></div>
-   <div class="sec"><b>證照試題</b><div class="mode" id="cert"><button data-c=""><b>不加</b>照原本規則玩</button><button data-c="fin"><b>金融市場常識</b>200 題・四選一</button></div><p class="save">加的話，每週二、四、六（第 1、3、5、8、10、12⋯天）開始前每人答一題，答對試玩版 +50 元、完整版 +100 元，再加幸福 +1；答錯不扣分。多人一起玩時大家答同一題。</p></div>
+   <div class="sec"><b>證照試題</b><div class="mode" id="cert"><button data-c=""><b>不加</b>照原本規則玩</button><button data-c="fin"><b>金融市場常識</b>200 題・四選一</button></div><p class="save">加的話，每週二、四、六（第 1、3、5、8、10、12⋯天）開始前每人答一題，答對試玩版 +50 元、完整版 +100 元，答錯不扣分。多人一起玩時大家答同一題。</p></div>
    <div class="feat"><div><b>AI 生成卡庫</b>事件與命運卡由 AI 依大學生時事情境事先生成，內建在網頁裡，抽卡零延遲。</div><div><b>ESG 永續軌跡</b>做出永續選擇會累積 ESG 卡，結算時加權計分，集滿 3 張以上（完整版 8 張）還能拿到永續稱號。</div></div>
    <details><summary>規則說明</summary><ol class="rules">
     <li>大家用同一台裝置輪流，每天每人各玩一回合。</li>
@@ -733,7 +733,7 @@ body.fxGray main,body.fxGray .top,body.fxGray .strip{filter:grayscale(1) brightn
     <li>股災：若某天三檔股票「上漲的檔數」加起來超過 8 檔，有 45% 機率發生股災，當天三檔股票一律直接下跌 4 檔（取代原本的漲跌）。</li>
     <li>回合開始抽卡前可以買賣股票，以「張」為單位、數量不限。買進後隔一天就能賣（今天買、明天賣）。回合開始若錢不夠吃飯，要強制平倉股票（包含還沒到期的），每張只拿回 80%，賣幾張自己決定，湊到夠為止。結算時股票以最後一天價格計入資產。</li>
     <li>每日新聞：從第 2 天起，每天有 40% 機率出現一則全體新聞（物價、打工、股市、健康、ESG、獎學金共 12 種），當天第一位玩家開始前揭曉，所有人當天適用、隔天失效。日曆上會標出發生過的新聞。有新聞的那天不會發生股災（「恐慌消息」當天改成三檔一定下跌）。生病的 10% 機率和新聞完全獨立計算，新聞不會影響生病。</li>
-        <li>證照試題（開局時選）：每週二、四、六（第 1、3、5、8⋯天）開始前每人答一題四選一，答對試玩版 +50 元、完整版 +100 元，幸福 +1，答錯不扣分；看完詳解才繼續。題目隨機，多人一起玩（含連線房間）大家答同一題。目前有「金融市場常識」200 題。</li>
+        <li>證照試題（開局時選）：每週二、四、六（第 1、3、5、8⋯天）開始前每人答一題四選一，答對試玩版 +50 元、完整版 +100 元，答錯不扣分；看完詳解才繼續。題目隨機，多人一起玩（含連線房間）大家答同一題。目前有「金融市場常識」200 題。</li>
     <li>同一疊最多連續抽 2 天，第 3 天一定要換另一疊。</li>
     <li>職業：每位玩家第 1 天要選一個職業，整局不能換。試玩版數值不同：銀行家開局 +1,000、環境學家 ESG 分數不加成、大學牲打工 ×1.3（困難版 ×1.4）、美食家普通版沒有吃飯幸福 +1、少年股神 3 次機會。以下是完整版數值：銀行家：開局 +5,500 元。少年股神：每局 4 次機會，每天只能選一檔，看明天這檔股票是漲還是跌（只知方向，不知幾檔）。美食家：食物 4.5 折（普通版 4 折，而且每次吃飯幸福 +1），每樣食物 30% 機率免費。環境學家：ESG 分數 ×1.5，抽卡時 ESG 卡出現機率 +15 個百分點、ESG 事件卡花費減半、每拿一張 ESG 卡補貼 30 元。大學牲：打工金額 ×1.45（困難版 ×1.6）。體育生：不會突發生病（餓到感冒不算）、吃飯最少只要吃 1 張、打工飢餓和幸福都只減 1、每天可打工 2 次（第 2 次拿 85% 薪水）。</li>
     <li>特殊卡：命運卡裡有 1 張稀有金卡「統一發票中二百萬」（完整版 +3,000 元，試玩版只有 1/3、+1,000 元；幸福 +5）。2 人以上時會多出 3 張互動卡（請全班喝飲料、半夜煮泡麵分大家、全班一起翹課看海），效果會影響其他玩家。</li>
@@ -1518,10 +1518,10 @@ function qzShow(p,then){const i=qzIdx(),c=CERTS[G.cert],Q=c.q[i],L='ABCD',body=$
 <div class="qzw">${G.players.length>1?esc(p.name)+'・':''}第 ${G.day} 天（星期${qzWk(G.day)}）</div>
 <h2 class="qzq">${esc(Q[0])}</h2>
 <div class="qzo">${Q[1].map((o,j)=>`<button class="qzb${done?(j===Q[2]?' ok':j===pick?' bad':''):''}" data-j="${j}"${done?' disabled':''}><b>${L[j]}</b><span>${esc(o)}${done&&j===Q[2]?' ✓':''}${done&&j===pick&&!ok?' ✗ 你選的':''}</span></button>`).join('')}</div>
-${done?`<div class="qzr ${ok?'g':'r'}">${ok?`答對了！+${qzPrize()} 元、幸福 +1 😊`:'差一點！不扣分'}</div><div class="qzx"><b>📖 詳解</b>${esc(Q[3])}</div><button class="btn red" id="qzGo">繼續</button>`:`<p class="save">答對 +${qzPrize()} 元、幸福 +1，答錯不扣分。</p>`}`;
+${done?`<div class="qzr ${ok?'g':'r'}">${ok?`答對了！+${qzPrize()} 元 😊`:'差一點！不扣分'}</div><div class="qzx"><b>📖 詳解</b>${esc(Q[3])}</div><button class="btn red" id="qzGo">繼續</button>`:`<p class="save">答對 +${qzPrize()} 元，答錯不扣分。</p>`}`;
   if(done){$('qzGo').onclick=()=>{$('ovQuiz').hidden=true;then()};return}
   body.querySelectorAll('.qzb').forEach(b=>b.onclick=()=>{const j=+b.dataset.j,ok=j===Q[2];p.qz=p.qz||{};p.qz[G.day]=[i,j,ok?1:0];
-   if(ok){const g=qzPrize();p.money+=g;p.earn+=g;p.happy=Math.min(10,p.happy+1);log(`📝 證照試題答對：+${g} 元、幸福 +1`)}else log('📝 證照試題答錯（不扣分）');
+   if(ok){const g=qzPrize();p.money+=g;p.earn+=g;log(`📝 證照試題答對：+${g} 元`)}else log('📝 證照試題答錯（不扣分）');
    try{sfx(ok?'coin':'card')}catch(e){}render();try{saveGame()}catch(e){}draw(j)})};
  draw(null);$('ovQuiz').hidden=false;try{sfx('news')}catch(e){}}
 function qzReview(p){if(!G||!G.cert||!CERTS[G.cert])return'';const a=Object.values(p.qz||{});if(!a.length)return'';const ok=a.filter(x=>x[2]).length;
@@ -2035,7 +2035,7 @@ function endRoom(){const el=$('endFame');if(!el||!G||!G.room||G.sample||G.phase!
  el.innerHTML=rmListHTML(Object.entries(LVROWS).map(([k,v])=>({...v,me:k===FBUID})))+'<p class="save">想看歷史前 5 名，請按下面的「名人堂」。</p>'}
 function loadFame(el,first){if(el===$('endFame')){const t=el.previousElementSibling;if(G&&G.room&&!G.sample){liveOn();return endRoom()}if(t)t.textContent='名人堂・歷史前 5 名'}return loadFame0(el,first)}
 /* ===== 自動更新：打開網頁或回到報名表時，發現有新版就自動換成新版（網址不變） ===== */
-var APPVER='20261216g';
+var APPVER='20261216h';
 async function verCheck(){try{if(!$('ovStart'))return;
  const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();const v=String(j&&j.v||'');
  if(!v||v===APPVER)return;const k='mdUpd_'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');
