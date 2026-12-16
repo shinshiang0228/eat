@@ -61,6 +61,23 @@ a.nm{color:var(--blue);cursor:pointer;text-decoration:underline}
 @media(max-width:760px){.wrap{flex-direction:column}nav{width:auto;flex-direction:row;overflow-x:auto;border-right:0;border-bottom:2px solid var(--line)}nav button{white-space:nowrap}main{padding:12px}}
 .charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;margin-top:10px}.chart{background:#fff;border:2px solid var(--line);border-radius:12px;padding:10px 12px}.chart .ct{font-weight:900;margin-bottom:4px}.lg{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--mute);margin-top:4px}.lg.col{flex-direction:column;gap:4px;color:var(--ink)}.lg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
 .edbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px}.edbar .btn{padding:4px 10px;font-size:13px}
+.gtbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}.gtbar .btn.on{background:var(--yolk)}
+.gtmsg{font-size:13px;font-weight:700;color:var(--green)}.gtmsg.flash{animation:gtf .8s}@keyframes gtf{from{background:var(--yolk)}to{background:transparent}}
+.gtw{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:start}
+.gtl{position:sticky;top:10px;max-width:100%;overflow:auto}
+.gtl iframe{display:block;height:min(860px,calc(100vh - 40px));max-width:100%;border:3px solid var(--ink);border-radius:18px;background:#fff}
+.gtr{min-width:0;display:flex;flex-direction:column;gap:10px}
+.gts{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:10px 14px}
+.gts summary{font-weight:900;font-size:15px;cursor:pointer;padding:2px 0}
+.gts[open] summary{margin-bottom:10px}.gts h4{margin:12px 0 6px;font-size:13px;color:var(--mute)}
+.gtg{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px 10px;margin-bottom:8px}
+.gtg label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--mute);font-weight:700}
+.gts input,.gts select{border:2px solid var(--line);border-radius:8px;padding:6px 8px;background:#fff;color:var(--ink);min-width:0;max-width:100%}
+.gtrow{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:6px 0}.gtrow .btn{padding:5px 10px;font-size:13px}.gtrow b{min-width:2.6em}
+.gts .btn.warn{border-color:var(--red);color:var(--red)}
+.pn{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--ink);color:#fff;font-size:12px;font-weight:900}
+.gtlog{font-size:12px;line-height:1.6;max-height:220px;overflow:auto}.gtlog div{border-bottom:1px dashed var(--line);padding:2px 0}
+@media(max-width:900px){.gtw{grid-template-columns:1fr}.gtl{position:static}.gtl iframe{height:75vh;margin:0 auto}}
 </style>
 </head>
 <body>
@@ -68,7 +85,7 @@ a.nm{color:var(--blue);cursor:pointer;text-decoration:underline}
 <div id="gate" class="center"><h2>管理者登入</h2><p>只有指定的 Google 帳號可以看後台資料。</p><button class="btn red" id="login">用 Google 登入</button><p class="note" id="gmsg"></p></div>
 <div class="wrap" id="app" hidden>
  <nav id="nav">
-  <button data-p="ov" class="on">📊 總覽</button><button data-p="gm">📋 遊戲紀錄</button><button data-p="pl">🧑‍🎓 玩家分析</button><button data-p="dt">📉 每天走勢</button><button data-p="jb">💼 職業分析</button><button data-p="rm">🏠 房間紀錄</button><button data-p="fm">🏆 名人堂管理</button><button data-p="ph">🖼️ 照片管理</button><button data-p="dk">💬 彈幕管理</button><button data-p="ex">⬇️ 匯出報表</button>
+  <button data-p="ov" class="on">📊 總覽</button><button data-p="gm">📋 遊戲紀錄</button><button data-p="pl">🧑‍🎓 玩家分析</button><button data-p="dt">📉 每天走勢</button><button data-p="jb">💼 職業分析</button><button data-p="rm">🏠 房間紀錄</button><button data-p="fm">🏆 名人堂管理</button><button data-p="ph">🖼️ 照片管理</button><button data-p="dk">💬 彈幕管理</button><button data-p="ex">⬇️ 匯出報表</button><button data-p="gt">🎮 遊戲測試區</button>
  </nav>
  <main id="main"></main>
 </div>
@@ -113,7 +130,7 @@ async function load(){
   $('gate').hidden=true;$('app').hidden=false;$('gmsg').textContent='';show(PAGE)
  }catch(e){$('gate').hidden=false;$('app').hidden=true;$('gmsg').textContent=e&&/permission/i.test(e.code||e.message||'')?'這個帳號沒有後台權限。請改用指定的 Google 帳號登入。':'讀取失敗：'+(e.code||e.message)}}
 document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>show(b.dataset.p));
-function show(p){PAGE=p;document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.p===p));({ov,gm,pl,dt,jb,rm,fm,ph,dk,ex})[p]()}
+function show(p){PAGE=p;document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.p===p));({ov,gm,pl,dt,jb,rm,fm,ph,dk,ex,gt})[p]()}
 /* ---------- 總覽 ---------- */
 function ov(){
  const today=twDay(Date.now()),fin=ROWS.filter(r=>r.res!=='中途放棄'),todayN=GAMES.filter(g=>twDay(N(g.t))===today).length;
@@ -304,6 +321,121 @@ function ex(){$('main').innerHTML=`<h2>匯出報表</h2><p class="note" style="m
  $('e1').onclick=()=>csv('遊戲紀錄',ROWS,GCOLS);$('e2').onclick=()=>csv('玩家分析',players(),PCOLS);
  $('e3').onclick=()=>{const L=[];rooms().forEach(r=>r.ps.forEach(p=>L.push({...r,p})));csv('房間紀錄',L,[['開房時間',x=>tw(x.created)],['房間碼',x=>x.code],['模式',x=>x.mode],['難度',x=>x.diff],['計時秒數',x=>x.timer||'不計時'],['名字',x=>x.p.name],['分數',x=>x.p.score],['總資產',x=>x.p.assets],['天數',x=>x.p.day],['狀態',x=>x.p.status]])};
  $('e4').onclick=()=>{const m={};ROWS.forEach(r=>{const d=twDay(r.t);const x=m[d]||(m[d]={d,n:0,ok:0,ko:0,ab:0});x.n++;r.res==='撐完'?x.ok++:r.res==='破產出局'?x.ko++:x.ab++});csv('每日統計',Object.values(m).sort((a,b)=>a.d<b.d?1:-1),[['日期',x=>x.d],['人次',x=>x.n],['撐完',x=>x.ok],['破產出局',x=>x.ko],['中途放棄',x=>x.ab],['撐完率',x=>pct(x.ok,x.ok+x.ko)]])}}
+/* ---------- 遊戲測試區 ---------- */
+let GTW='390',GTT=0,GTI=null,GTC={mode:'short',diff:'hard',cert:'',count:1,names:['測試1','測試2','測試3','測試4','測試5','測試6'],jobs:['','','','','',''],money:'',hunger:'',happy:'',ins:'',startDay:1},GTE=0;
+const gtA=()=>{try{const f=$('gtF');return f&&f.contentWindow&&f.contentWindow.ADMT||null}catch(e){return null}};
+const gtSel=(id,opts,val)=>`<select id="${id}">${opts.map(([v,t])=>`<option value="${esc(v)}"${String(v)===String(val)?' selected':''}>${esc(t)}</option>`).join('')}</select>`;
+const gtB=(a,t,v,c)=>`<button class="btn${c?' '+c:''}" data-g="${a}"${v===undefined?'':` data-v="${esc(v)}"`}>${t}</button>`;
+function gtMsg(t){const m=$('gtMsg');if(m){m.textContent=t||'';m.classList.remove('flash');void m.offsetWidth;m.classList.add('flash')}}
+function gt(){clearInterval(GTT);GTI=null;
+ $('main').innerHTML=`<h2>遊戲測試區</h2><p class="note" style="margin:-6px 0 12px">在後台直接開一場測試局，什麼數值都能調。測試局<b>一律不會存進遊戲紀錄和名人堂</b>，也不會蓋掉你在同一台裝置上正式玩到一半的存檔。調整只影響下面這個測試視窗，不會改到線上的遊戲。</p>
+ <div class="gtbar"><span class="note">畫面大小</span>${[['390','📱 手機'],['820','📱 平板'],['100%','🖥️ 填滿']].map(([w,t])=>`<button class="btn${GTW===w?' on':''}" data-w="${w}">${t}</button>`).join('')}<button class="btn" id="gtRe">🔄 重新載入遊戲</button><span class="gtmsg" id="gtMsg">載入遊戲中⋯</span></div>
+ <div class="gtw"><div class="gtl"><iframe id="gtF" src="../index.html?admtest=1" title="測試用遊戲" style="width:${GTW==='100%'?'100%':GTW+'px'}"></iframe></div><div class="gtr" id="gtR"><p class="note">遊戲載入中⋯</p></div></div>`;
+ document.querySelectorAll('.gtbar [data-w]').forEach(b=>b.onclick=()=>{GTW=b.dataset.w;$('gtF').style.width=GTW==='100%'?'100%':GTW+'px';document.querySelectorAll('.gtbar [data-w]').forEach(x=>x.classList.toggle('on',x===b))});
+ $('gtRe').onclick=()=>{GTI=null;$('gtR').innerHTML='<p class="note">遊戲載入中⋯</p>';gtMsg('重新載入中⋯');$('gtF').contentWindow.location.reload()};
+ GTT=setInterval(gtTick,700)}
+function gtTick(){if(PAGE!=='gt'||!$('gtF')){clearInterval(GTT);return}const A=gtA();if(!A)return;
+ if(!GTI){GTI=A.info();gtPanel();gtMsg('遊戲已就緒（版本 '+GTI.ver+'）')}
+ gtState()}
+function gtPanel(){const I=GTI,R=$('gtR'),C=GTC;
+ const jobO=[['','（遊戲中自己選）'],...I.jobs];
+ R.innerHTML=`
+ <details class="gts" open><summary>🎬 開新測試局</summary>
+  <div class="gtg">
+   <label>模式${gtSel('gMode',[['short','試玩版 7 天'],['full','完整版 30 天']],C.mode)}</label>
+   <label>難度${gtSel('gDiff',[['hard','困難'],['normal','普通']],C.diff)}</label>
+   <label>證照試題${gtSel('gCert',[['','不出題'],['fin','金融市場常識']],C.cert)}</label>
+   <label>人數${gtSel('gCount',[1,2,3,4,5,6].map(k=>[k,k+' 人']),C.count)}</label>
+   <label>起始資金<input id="gMoney" type="number" inputmode="numeric" placeholder="預設" value="${esc(C.money)}"></label>
+   <label>起始飢餓<input id="gHunger" type="number" inputmode="numeric" min="0" max="12" placeholder="預設 10" value="${esc(C.hunger)}"></label>
+   <label>起始幸福<input id="gHappy" type="number" inputmode="numeric" min="0" max="12" placeholder="預設 10" value="${esc(C.happy)}"></label>
+   <label>保險${gtSel('gIns',[['','第 1 天自己選'],['1','直接有保險'],['0','直接沒保險']],C.ins)}</label>
+   <label>從第幾天開始<input id="gStart" type="number" inputmode="numeric" min="1" max="30" value="${esc(C.startDay)}"></label>
+  </div>
+  <div id="gPl"></div>
+  <p class="note">起始飢餓是第 1 天扣飢餓之前的數字。職業留空會像正式遊戲一樣跳出來讓你選。</p>
+  <button class="btn red" data-g="start">開始測試局</button>
+ </details>
+ <details class="gts" open><summary>📋 目前狀態</summary><div id="gSt"><p class="note">還沒開始測試局。</p></div></details>
+ <details class="gts" open><summary>🧑‍🎓 修改玩家數值</summary>
+  <div class="gtg"><label>玩家<select id="gP"></select></label><label>資金<input id="eMoney" type="number" inputmode="numeric"></label><label>飢餓<input id="eHunger" type="number" inputmode="numeric" min="0" max="12"></label><label>幸福<input id="eHappy" type="number" inputmode="numeric" min="0" max="12"></label><label>ESG 張數<input id="eEsg" type="number" inputmode="numeric" min="0"></label>
+  <label>保險${gtSel('eIns',[['null','還沒選'],['1','有保險'],['0','沒保險']],'null')}</label><label>職業${gtSel('eJob',[['','（沒有職業）'],...I.jobs],'')}</label><label>股神剩餘次數<input id="ePeek" type="number" inputmode="numeric" min="0"></label><label>破產${gtSel('eOver',[['0','正常'],['1','破產出局']],'0')}</label></div>
+  <div class="gtrow"><button class="btn red" data-g="pset">套用到這位玩家</button><button class="btn" data-g="pload">讀取目前數值</button></div>
+  <h4>輪到的玩家快速調整</h4>
+  <div class="gtrow"><b>資金</b>${gtB('a','+500','m:500')}${gtB('a','−500','m:-500')}${gtB('a','+5,000','m:5000')}${gtB('a','歸零','m0')}</div>
+  <div class="gtrow"><b>飢餓</b>${gtB('a','+1','h:1')}${gtB('a','−1','h:-1')}${gtB('a','補滿','hfull')}${gtB('a','觸發餓到感冒','hzero','warn')}</div>
+  <div class="gtrow"><b>幸福</b>${gtB('a','+1','p:1')}${gtB('a','−1','p:-1')}${gtB('a','補滿','pfull')}${gtB('a','觸發憂鬱症','pzero','warn')}</div>
+  <div class="gtrow"><b>其他</b>${gtB('a','ESG +1','esgp')}${gtB('a','ESG −1','esgm')}${gtB('a','有保險','ins1')}${gtB('a','沒保險','ins0')}${gtB('a','解除破產','revive')}</div>
+ </details>
+ <details class="gts" open><summary>⏩ 回合與日期</summary>
+  <div class="gtrow"><input id="gDay" type="number" inputmode="numeric" min="1" max="30" value="1" style="width:5em">${gtB('day','跳到這天並開始回合')}</div>
+  <div class="gtrow">${gtB('a','重開本回合','redo')}${gtB('a','結束本回合','next')}${gtB('a','直接結算','finish','warn')}</div>
+  <div class="gtrow"><b>跳到階段</b>${gtB('a','抽卡','ph2')}${gtB('a','吃飯','ph3')}${gtB('a','買保險','ph6')}${gtB('a','強制平倉','ph7')}</div>
+ </details>
+ <details class="gts"><summary>🤖 自動玩（快轉）</summary>
+  <div class="gtg"><label>玩幾天<input id="aDays" type="number" inputmode="numeric" min="1" max="30" value="1"></label>
+  <label>範圍${gtSel('aEnd',[['0','玩指定天數'],['1','一路玩到結算']],'0')}</label>
+  <label>速度${gtSel('aMs',[['40','超快'],['150','快'],['500','看得清楚']],'150')}</label>
+  <label>打工${gtSel('aWork',[['0','不打工'],['1','每天都打工']],'0')}</label>
+  <label>事件卡${gtSel('aAcc',[['auto','付得起就做'],['yes','全部都做'],['no','全部跳過']],'auto')}</label>
+  <label>抽哪一疊${gtSel('aPile',[['','隨機'],['ev','事件卡'],['fa','命運卡']],'')}</label>
+  <label>第 1 天保險${gtSel('aIns',[['0','不買'],['1','買']],'0')}</label>
+  <label>職業${gtSel('aJob',[['','隨機'],...I.jobs],'')}</label></div>
+  <p class="note">自動玩會自動抽卡、吃最便宜的食物、看醫生、答證照題（隨便猜）。可以隨時按停止。</p>
+  <div class="gtrow"><button class="btn red" data-g="auto">開始自動玩</button><button class="btn" data-g="stop">停止</button><span class="note" id="aMsg"></span></div>
+ </details>
+ <details class="gts"><summary>📰 新聞・生病・卡片・食物</summary>
+  <div class="gtrow">${gtSel('gNews',I.news.map(n=>[n[0],n[1]+'（'+n[2]+'）']))}${gtB('news','觸發今日新聞')}${gtB('a','清除今日新聞','newsoff')}</div>
+  <div class="gtrow">${gtSel('gIll',I.ill)}${gtB('ill','觸發生病')}</div>
+  <div class="gtrow"><select id="gCard"><optgroup label="事件卡">${I.events.map(c=>`<option value="${c[0]}">${esc(c[1])}</option>`).join('')}</optgroup><optgroup label="命運卡">${I.fates.map(c=>`<option value="${c[0]}">${esc(c[1])}</option>`).join('')}</optgroup></select>${gtB('card','抽出這張')}</div>
+  <div class="gtrow">${gtSel('gFood',I.foods)}${gtB('food','換掉手牌最後一張')}${gtB('a','重抽整手牌','hand')}</div>
+  <p class="note">卡片和食物只能在「抽卡」「吃飯」階段用才看得到效果；生病會直接跳到看醫生。</p>
+ </details>
+ <details class="gts"><summary>📈 股市</summary><div id="gStk"></div>
+  <div class="gtrow">${gtB('a','股市走一天','mk')}${gtB('a','股災（三檔 −4 檔）','crash','warn')}${gtB('a','大漲（三檔 +4 檔）','boom')}</div>
+ </details>
+ <details class="gts"><summary>⚙️ 規則參數（只影響這個測試視窗）</summary>
+  <div class="gtg" id="gRule"></div>
+  <div class="gtrow"><button class="btn red" data-g="rules">套用規則</button><button class="btn" data-g="rreset">還原預設</button></div>
+  <p class="note">打工、飢餓、支出倍率立刻生效；食物價格倍率只影響之後新抽到的食物；收入／支出倍率影響之後抽到的卡片。重新載入遊戲也會還原。</p>
+ </details>
+ <details class="gts" open><summary>📜 最近紀錄</summary><div id="gLog" class="gtlog"></div></details>`;
+ const pl=()=>{const n=+$('gCount').value;$('gPl').innerHTML=Array.from({length:n},(_,i)=>`<div class="gtrow"><span class="pn">${i+1}</span><input data-nm="${i}" maxlength="8" value="${esc(C.names[i])}" style="width:7em">${gtSel('gJob'+i,jobO,C.jobs[i])}</div>`).join('')};
+ pl();$('gCount').onchange=()=>{gtSave();pl()};
+ R.onclick=gtClick;GTE=-1;gtState(true)}
+function gtSave(){const C=GTC,v=id=>$(id)?$(id).value:'';C.mode=v('gMode');C.diff=v('gDiff');C.cert=v('gCert');C.count=+v('gCount')||1;C.money=v('gMoney');C.hunger=v('gHunger');C.happy=v('gHappy');C.ins=v('gIns');C.startDay=+v('gStart')||1;
+ document.querySelectorAll('#gPl [data-nm]').forEach(e=>{const i=+e.dataset.nm;C.names[i]=e.value;C.jobs[i]=v('gJob'+i)})}
+function gtLoadP(){const A=gtA();if(!A)return;const s=A.state();if(!s.started)return;const p=s.players[+$('gP').value||0];if(!p)return;
+ $('eMoney').value=p.money;$('eHunger').value=p.hunger;$('eHappy').value=p.happy;$('eEsg').value=p.esg;$('eIns').value=p.ins===null?'null':p.ins?'1':'0';$('eJob').value=p.job||'';$('ePeek').value=p.peek;$('eOver').value=p.over?'1':'0'}
+function gtClick(e){const b=e.target.closest&&e.target.closest('button[data-g]');if(!b)return;const A=gtA();if(!A){gtMsg('遊戲還沒載入好');return}
+ const g=b.dataset.g,v=b.dataset.v;let r='';
+ try{
+ if(g==='start'){gtSave();const C=GTC;r=A.start({...C,names:C.names.slice(),jobs:C.jobs.slice()});GTE=-1}
+ else if(g==='a'){const [a,x]=String(v).split(':');r=A.adm(a,x)}
+ else if(g==='day')r=A.adm('day',undefined,{admDay:$('gDay').value});
+ else if(g==='news')r=A.adm('news',$('gNews').value);
+ else if(g==='ill')r=A.adm('ill',$('gIll').value);
+ else if(g==='card')r=A.adm('card',undefined,{admCard:$('gCard').value});
+ else if(g==='food')r=A.adm('give',undefined,{admFood:$('gFood').value});
+ else if(g==='pload'){gtLoadP();r='已讀取目前數值'}
+ else if(g==='pset'){const i=$('gP').value;[['money','eMoney'],['hunger','eHunger'],['happy','eHappy'],['esg','eEsg'],['ins','eIns'],['job','eJob'],['peek','ePeek'],['over','eOver']].forEach(([k,id])=>{const x=$(id).value;if(x!=='')A.setP(i,k,x);else if(k==='job')A.setP(i,k,'')});r='已套用到 '+($('gP').selectedOptions[0]||{}).textContent}
+ else if(g==='stk'){const[i,a]=String(v).split(':');r=a==='set'?A.stock(i,$('sk'+i).value):A.adm(a,i)}
+ else if(g==='rules'){r=[...document.querySelectorAll('#gRule [data-r]')].map(e=>e.value===''||e.value===e.dataset.o?'':A.rule(e.dataset.r,e.dataset.r==='ill'||e.dataset.r==='news'?(+e.value)/100:e.value)).filter(Boolean).join('；')||'沒有要改的';GTE=-1}
+ else if(g==='rreset'){r=A.rule('reset');GTE=-1}
+ else if(g==='auto'){const msg=$('aMsg');r=A.auto({days:+$('aDays').value||1,toEnd:$('aEnd').value==='1',ms:+$('aMs').value,work:$('aWork').value==='1',accept:$('aAcc').value,pile:$('aPile').value,ins:$('aIns').value==='1',job:$('aJob').value},why=>{if(msg)msg.textContent='自動玩停止：'+why});if(msg)msg.textContent='自動玩中⋯'}
+ else if(g==='stop')r=A.stop();
+ }catch(err){r='失敗：'+(err&&err.message||err)}
+ gtMsg(r);setTimeout(()=>gtState(),60)}
+function gtState(force){const A=gtA();if(!A||!$('gSt'))return;let s;try{s=A.state()}catch(e){return}
+ if(!s.started){$('gSt').innerHTML='<p class="note">還沒開始測試局。用上面的「開始測試局」，或直接在左邊的遊戲裡按開始。</p>';return}
+ const ins=x=>x===null?'未選':x?'有':'沒有',jn=k=>(GTI.jobs.find(j=>j[0]===k)||['','—'])[1];
+ $('gSt').innerHTML=`<div class="chips" style="margin-bottom:8px"><span class="chip">第 <b>${s.day}</b> / ${s.days} 天</span><span class="chip">階段：<b>${esc(s.phaseName)}</b></span><span class="chip">${s.diff==='hard'?'困難':'普通'}</span>${s.news?`<span class="chip">📰 ${esc(s.news)}</span>`:''}${s.card?`<span class="chip">🃏 ${esc(s.card)}</span>`:''}${s.auto?'<span class="chip">🤖 自動玩中</span>':''}</div>
+ <div class="tw" style="max-height:none"><table><thead><tr><th>玩家</th><th class="n">資金</th><th class="n">總資產</th><th class="n">飢餓</th><th class="n">幸福</th><th class="n">ESG</th><th>保險</th><th>職業</th><th>手牌</th></tr></thead><tbody>${s.players.map(p=>`<tr${p.i===s.turn?' style="background:#fff3c4"':''}><td>${p.i===s.turn?'▶ ':''}${esc(p.name)}${p.over?' <span class="ko">破產</span>':''}</td><td class="n">${fmt(p.money)}</td><td class="n">${fmt(p.assets)}</td><td class="n">${p.hunger}/${p.cap}</td><td class="n">${p.happy}/${p.cap}</td><td class="n">${p.esg}</td><td>${ins(p.ins)}</td><td>${esc(jn(p.job))}</td><td style="white-space:normal;font-size:12px;min-width:14em">${esc(p.hand.join('、'))}</td></tr>`).join('')}</tbody></table></div>`;
+ const key=s.players.map(p=>p.name).join('|');
+ if(GTE!==key){GTE=key;const sel=$('gP'),cur=sel.value;sel.innerHTML=s.players.map(p=>`<option value="${p.i}">${esc(p.name)}</option>`).join('');if(cur&&+cur<s.players.length)sel.value=cur;gtLoadP();
+  const r=s.rules;$('gRule').innerHTML=[['work','打工薪水（元）',r.work],['hd','每天飢餓下降',r.hd],['fm','食物價格倍率',r.fm],['neg','支出卡片倍率',r.neg],['pos','收入卡片倍率',r.pos],['ill','突然生病機率（%）',Math.round(r.ill*100)],['news','新聞出現機率（%）',Math.round(r.news*100)],['timer','每步限時（秒，0 = 不限）',r.timer]].map(([k,t,v])=>`<label>${t}<input data-r="${k}" data-o="${v}" type="number" inputmode="decimal" step="any" value="${v}"></label>`).join('')}
+ const sk=$('gStk');if(sk&&!sk.contains(document.activeElement))sk.innerHTML=s.stocks.map((x,i)=>`<div class="gtrow"><b style="min-width:4em">${esc(x.n)}</b><span class="note" style="min-width:8em">${x.delisted?'已下市':`現價 ${fmt(x.price)}・開盤 ${fmt(x.open)}`}</span><input id="sk${i}" type="number" inputmode="numeric" value="${x.price}" style="width:6em"${x.delisted?' disabled':''}>${gtB('stk','改成這個價','' + i + ':set')}${gtB('stk','▼4 檔',i+':stm')}${gtB('stk','▲4 檔',i+':stp')}${gtB('stk','回開盤',i+':stopen')}${gtB('stk','下市',i+':stdel','warn')}</div>`).join('');
+ $('gLog').innerHTML=s.log.map(l=>`<div>${esc(l)}</div>`).join('')}
 })();
 </script>
 </body>
