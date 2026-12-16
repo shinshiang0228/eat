@@ -1243,7 +1243,7 @@ function resolve(doIt){
  G.card={...c,done:true};blue(p,()=>gate(3));
 }
 function work(){const p=P();if(G.phase!==3||G.worked||(p.noWork||[]).includes(G.day))return;G.wn=(G.wn||0)+1;G.worked=G.wn>=(p.job==='athlete'?2:1);sfx('coin');try{fxWork()}catch(e){}const wp=G.wn>1?r5(workPay()*.85):workPay();p.money+=wp;p.earn+=wp;p.wk=(p.wk||0)+1;const wh=p.job==='athlete'?1:2;p.hunger-=wh;p.happy+=hapAdj(p,-wh);clamp(p);log(`去打工：+${wp} 元，飢餓 −${wh}、幸福 −${wh}`);blue(p,render)}
-function toggle(id){if(G.phase!==3)return;const i=G.sel.indexOf(id);i<0?G.sel.push(id):G.sel.splice(i,1);render()}
+function toggle(id){if(G.phase!==3)return;try{const a=document.activeElement;if(a&&a.blur)a.blur()}catch(e){}const i=G.sel.indexOf(id);i<0?G.sel.push(id):G.sel.splice(i,1);render()}
 function cost(){return P().hand.filter(f=>G.sel.includes(f.id)).reduce((a,f)=>a+fp(f),0)}
 function canAffordTwo(){const p=P(),c=p.hand.map(f=>fp(f)).sort((a,b)=>a-b);return p.job==='athlete'?c.length>=1&&c[0]<=p.money:c.length>=2&&c[0]+c[1]<=p.money}
 function eat(){
@@ -1562,7 +1562,11 @@ function tryResume(){let d=null;try{d=JSON.parse(localStorage.getItem(SAVEK)||'n
   else render();
  }catch(e){try{localStorage.removeItem(SAVEK)}catch(x){}location.reload()}}
 function nextBill(){for(let d=G.day;d<=G.days;d++){const b=G.bills[d];if(b&&!(d===G.day&&G.phase>1))return{d,...b}}return null}
-function render(){
+/* 重畫畫面時保留捲動位置（平板點食物不會跳回上面） */
+function scrollKeep(){const a=[[null,window.scrollX,window.scrollY]];document.querySelectorAll('body *').forEach(e=>{if(e.scrollTop>0||e.scrollLeft>0)a.push([e,e.scrollLeft,e.scrollTop])});return a}
+function scrollBack(a){const go=()=>a.forEach(([e,x,y])=>{if(!e){if(Math.abs(window.scrollY-y)>2||Math.abs(window.scrollX-x)>2)window.scrollTo(x,y)}else if(e.isConnected&&(Math.abs(e.scrollTop-y)>2||Math.abs(e.scrollLeft-x)>2)){e.scrollTop=y;e.scrollLeft=x}});go();requestAnimationFrame(go)}
+function render(){const sv=scrollKeep();try{return render0()}finally{scrollBack(sv)}}
+function render0(){
  const p=P()||G.players[0];setTimeout(()=>{try{fxRender(p)}catch(e){}},0);
  $('week').classList.toggle('long',G.days>7);
  $('week').innerHTML=Array.from({length:G.days},(_,i)=>{const d=i+1,b=G.bills[d];const nw=d<=G.day?newsOf(d):null;return`<div class="day ${d<G.day||G.phase===5?'done':d===G.day?'now':''}"${nw?` title="第 ${d} 天新聞：${nw.n}（${nw.fx}）"`:''}>第<b>${d}</b>天${nw?`<em class="nws">${nw.e}</em>`:''}${b?`<i>${b.n}</i>`:''}</div>`}).join('');
@@ -2050,7 +2054,7 @@ function endRoom(){const el=$('endFame');if(!el||!G||!G.room||G.sample||G.phase!
  el.innerHTML=rmListHTML(Object.entries(LVROWS).map(([k,v])=>({...v,me:k===FBUID})))+'<p class="save">想看歷史前 5 名，請按下面的「名人堂」。</p>'}
 function loadFame(el,first){if(el===$('endFame')){const t=el.previousElementSibling;if(G&&G.room&&!G.sample){liveOn();return endRoom()}if(t)t.textContent='名人堂・歷史前 5 名'}return loadFame0(el,first)}
 /* ===== 自動更新：打開網頁或回到報名表時，發現有新版就自動換成新版（網址不變） ===== */
-var APPVER='20261216l';
+var APPVER='20261216m';
 async function verCheck(){try{if(!$('ovStart'))return;
  const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();const v=String(j&&j.v||'');
  if(!v||v===APPVER)return;const k='mdUpd_'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');
