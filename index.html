@@ -578,6 +578,21 @@ body.fxGray main,body.fxGray .top,body.fxGray .strip{filter:grayscale(1) brightn
 #rmTm button.on{background:var(--yolk);color:var(--yolk-ink)}
 #tmr2{margin-left:8px;font-weight:900;color:var(--red)}#tmr2.hot{animation:cvFl .6s infinite}
 .phs{border-radius:50%;object-fit:cover;vertical-align:middle;border:2px solid var(--ink);margin-right:6px;background:#fff}.av .phs{border:0;margin:0;display:block}.phav{cursor:pointer}.phx{border:0;background:none;font-size:15px;cursor:pointer;color:var(--mute);padding:0 4px}
+.fbx{border:2px solid var(--ink,#2b1d12);border-radius:12px;padding:10px 12px;background:#fffdf5}.fbg{display:flex;align-items:center;gap:12px;margin:6px 0}.fbgr{font-size:40px;font-weight:900;color:var(--red,#d93a22);line-height:1}.fbr{display:flex;align-items:center;gap:8px;font-size:13px;margin:5px 0}.fbr>span{width:86px;font-weight:700;white-space:nowrap}.fbb{flex:1;height:12px;background:#efe3cb;border:2px solid var(--ink,#2b1d12);border-radius:99px;overflow:hidden}.fbb i{display:block;height:100%}.fbr em{width:30px;text-align:right;font-style:normal;font-weight:900}.fbw{margin-top:8px;border:2px solid var(--red,#d93a22);background:#fff0ec;border-radius:10px;padding:8px 10px;font-size:13px;line-height:1.55}.fbw b{color:var(--red,#d93a22)}
+.stk{grid-template-columns:minmax(0,1fr) 120px auto!important}.stk svg{width:120px!important;height:44px!important;overflow:visible}.stk .pct{justify-self:end;font-size:11px;font-weight:900;color:#fff;border-radius:99px;padding:0 7px;white-space:nowrap}@media(max-width:600px){.stk{grid-template-columns:minmax(0,1fr) 96px auto!important}.stk svg{width:96px!important;height:36px!important}}
+#dmL{position:fixed;left:0;right:0;top:70px;height:210px;pointer-events:none;z-index:40;overflow:hidden}
+#dmL .dm{position:absolute;left:0;white-space:nowrap;font-weight:900;font-size:16px;padding:3px 12px 3px 4px;border-radius:99px;background:rgba(43,29,18,.78);color:#fff;display:flex;align-items:center;gap:6px;box-shadow:0 2px 0 rgba(0,0,0,.25)}
+#dmL .dm b{font-size:12px;opacity:.75;font-weight:700}#dmL .dm i{font-style:normal;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:12px;border:2px solid #fff;background:#d93a22;overflow:hidden;flex:none}#dmL .dm i img{width:100%;height:100%;object-fit:cover}
+#dmL .dm.me{background:rgba(217,58,34,.92)}
+#dmL .dm.gold{font-size:22px;padding:6px 18px 6px 6px;color:#5a3a00;background:linear-gradient(90deg,#fff3b0,#ffc933 40%,#ffe680 60%,#e9a400);border:3px solid #8a5a00;box-shadow:0 0 18px rgba(255,201,51,.9),0 3px 0 #8a5a00;text-shadow:0 1px 0 #fff8d0}
+#dmL .dm.gold b{color:#8a5a00;opacity:1}
+#dmBtn{position:fixed;right:12px;bottom:96px;z-index:45;width:52px;height:52px;border-radius:50%;background:var(--yolk,#ffc933);border:3px solid var(--ink,#2b1d12);box-shadow:3px 3px 0 var(--ink,#2b1d12);font-size:24px;cursor:pointer}
+#dmBar{position:fixed;left:8px;right:8px;bottom:156px;z-index:46;max-width:520px;margin:0 auto;background:#fffaf0;border:3px solid #2b1d12;border-radius:16px;box-shadow:4px 4px 0 #2b1d12;padding:8px}
+#dmBar .t{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:900;margin-bottom:6px}#dmBar .t span{flex:1}
+#dmBar #dmTog{background:#2d6a55;color:#fff;border:0;border-radius:99px;padding:2px 10px;font-weight:900;font-size:12px}#dmBar #dmTog.off{background:#7a6450}#dmBar #dmX{border:0;background:none;font-size:16px;font-weight:900}
+#dmBar .q,#dmBar .em{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}#dmBar .q button{border:2px solid #2b1d12;border-radius:99px;padding:3px 10px;font-weight:900;font-size:13px;background:#fff}#dmBar .em button{border:0;background:none;font-size:22px;padding:0 2px}
+#dmBar .row{display:flex;gap:6px}#dmBar input{flex:1;min-width:0;border:2px solid #2b1d12;border-radius:10px;padding:6px 8px;font:inherit;font-size:14px}#dmBar .go{background:#d93a22;color:#fff;border:2px solid #2b1d12;border-radius:10px;padding:6px 12px;font-weight:900}
+#dmBar .note{font-size:11px;margin-top:4px}#dmBar .note.warn{color:#d93a22;font-weight:900}
 </style>
 </head>
 <body>
@@ -701,7 +716,7 @@ body.fxGray main,body.fxGray .top,body.fxGray .strip{filter:grayscale(1) brightn
     <li>回合開始抽卡前可以買賣股票，以「張」為單位、數量不限。買進後隔一天就能賣（今天買、明天賣）。回合開始若錢不夠吃飯，要強制平倉股票（包含還沒到期的），每張只拿回 80%，賣幾張自己決定，湊到夠為止。結算時股票以最後一天價格計入資產。</li>
     <li>每日新聞：從第 2 天起，每天有 40% 機率出現一則全體新聞（物價、打工、股市、健康、ESG、獎學金共 12 種），當天第一位玩家開始前揭曉，所有人當天適用、隔天失效。日曆上會標出發生過的新聞。有新聞的那天不會發生股災（「恐慌消息」當天改成三檔一定下跌）。生病的 10% 機率和新聞完全獨立計算，新聞不會影響生病。</li>
         <li>同一疊最多連續抽 2 天，第 3 天一定要換另一疊。</li>
-    <li>職業：每位玩家第 1 天要選一個職業，整局不能換。試玩版數值不同：銀行家開局 +1,000、環境學家 ESG 分數不加成、ESG 卡出現機率 +15 個百分點、補貼 30 元、大學牲打工 ×1.3（困難版 ×1.4）、吃貨普通版沒有吃飯幸福 +1。以下是完整版數值：銀行家：開局 +5,000 元。少年股神：每局 3 次機會，每天只能選一檔，看明天這檔股票是漲還是跌（只知方向，不知幾檔）。吃貨：食物 4.5 折（普通版 4 折，而且每次吃飯幸福 +1）。環境學家：ESG 分數 ×1.5，抽卡時 ESG 卡出現機率 +22.5 個百分點、ESG 事件卡花費減半、每拿一張 ESG 卡補貼 40 元。大學牲：打工金額 ×1.5（困難版 ×1.6）。體育生：不會突發生病（餓到感冒不算）、吃飯最少只要吃 1 張、打工幸福只減 1。</li>
+    <li>職業：每位玩家第 1 天要選一個職業，整局不能換。試玩版數值不同：銀行家開局 +1,000、環境學家 ESG 分數不加成、大學牲打工 ×1.3（困難版 ×1.4）、美食家普通版沒有吃飯幸福 +1、少年股神 3 次機會。以下是完整版數值：銀行家：開局 +5,500 元。少年股神：每局 4 次機會，每天只能選一檔，看明天這檔股票是漲還是跌（只知方向，不知幾檔）。美食家：食物 4.5 折（普通版 4 折，而且每次吃飯幸福 +1），每樣食物 30% 機率免費。環境學家：ESG 分數 ×1.5，抽卡時 ESG 卡出現機率 +15 個百分點、ESG 事件卡花費減半、每拿一張 ESG 卡補貼 30 元。大學牲：打工金額 ×1.45（困難版 ×1.6）。體育生：不會突發生病（餓到感冒不算）、吃飯最少只要吃 1 張、打工飢餓和幸福都只減 1、每天可打工 2 次（第 2 次拿 85% 薪水）。</li>
     <li>特殊卡：命運卡裡有 1 張稀有金卡「統一發票中二百萬」（完整版 +3,000 元，試玩版只有 1/3、+1,000 元；幸福 +5）。2 人以上時會多出 3 張互動卡（請全班喝飲料、半夜煮泡麵分大家、全班一起翹課看海），效果會影響其他玩家。</li>
     <li>結算：每 500 元 1 分＋幸福感＋飢餓度＋ESG 卡分數（試玩版每張 2 分、完整版每張 1 分），分數最高的人獲勝。永續生活家稱號：試玩版 3 張、完整版 8 張 ESG 卡。</li>
     <li><b>連線房間</b>：開局畫面可以開房間或輸入 4 碼房間碼加入，大家各用自己的手機玩。全部人進等待室後由房主按開始，已經開始的房間不能再加入。每天要等房間裡所有人吃完飯才一起進到下一天；破產、玩完或離線超過 70 秒的人不用等，房主也可以按「不等了，直接下一天」。房主開房時可以選每天限時（不計時、30 秒、60 秒），整天共用一個倒數；時間到會自動從事件卡或命運卡抽一張（只能抽一疊時就抽那疊）、自動處理，再吃最便宜的 2 樣食物，結束這一天。房間排行榜即時更新，完成的成績也會進名人堂（破產和中途放棄的不會）。</li>
@@ -794,7 +809,7 @@ body.fxGray main,body.fxGray .top,body.fxGray .strip{filter:grayscale(1) brightn
 <div class="isl" id="isl" hidden role="status" aria-live="polite"><span class="dot" id="islDot"></span><span class="sm" id="islWho"></span><span class="m" id="islMoney"></span><span class="sm" id="islSt"></span></div>
 
 <div class="tip" id="tip" role="status" hidden></div>
-<div class="ver" aria-hidden="true">版本 2.10.1</div>
+<div class="ver" aria-hidden="true">版本 2.11.0</div>
 <button class="btn alt admfab ownerOnly" id="admBtn" hidden>🛠 管理員</button>
 <div class="ov" id="ovJob" hidden><div class="sheet"><div class="bd pass" id="jobBody"></div></div></div>
 <div class="ov" id="ovAdmin" hidden>
@@ -845,7 +860,7 @@ const todayNews=()=>newsOf(G.day);
 const isNews=id=>{const n=todayNews();return!!n&&n.id===id};
 const foodMul=()=>isNews('raw')?1.2:isNews('sale')?.8:1;
 const fp=f=>r5(f.m*foodMul()*jobFood());
-const workPay=()=>{const w=isNews('labor')?D.work+200:isNews('winter')?r5(D.work/2):D.work,p=G&&G.players?G.players[G.turn]:null;return p&&p.job==='grind'?r5(w*(G.days<=7?(G.diff==='hard'?1.4:1.3):(G.diff==='hard'?1.6:1.5))):w};
+const workPay=()=>{const w=isNews('labor')?D.work+200:isNews('winter')?r5(D.work/2):D.work,p=G&&G.players?G.players[G.turn]:null;return p&&p.job==='grind'?r5(w*(G.days<=7?(G.diff==='hard'?1.4:1.3):(G.diff==='hard'?1.6:1.45))):w};
 const esgW=()=>G&&G.days>7?1:2;
 const esgT=()=>G&&G.days>7?8:3;
 const esgPts=p=>Math.round(p.esg*esgW()*(p.job==='green'?(G.days>7?1.5:1):1))+(p.esgB||0);
@@ -853,12 +868,12 @@ function rollNews(){try{rnSeed()}catch(e){}G.news=G.news||{};if(G.day<2||G.day>G
 function showNews(then){const n=todayNews();if(!n||G.newsShown===G.day)return then();G.newsShown=G.day;sfx('news');G.log.unshift({d:G.day,t:`📰 今日新聞：${n.e} ${n.n}（${n.fx}）`,who:'新聞',c:''});render();
  $('newsBody').innerHTML=`<div style="font-size:14px">第 ${G.day} 天・今日新聞・${n.k}</div><div style="font-size:64px;line-height:1.1">${n.e}</div><h2 style="font-size:32px">${n.n}</h2><p style="margin:0">${n.d}</p><p class="warn" style="margin:0;font-size:18px">${n.fx}</p><p class="save">今天所有玩家都適用，明天就失效。</p><button class="btn red" id="newsGo">知道了</button>`;
  $('ovNews').hidden=false;sfx('card');$('newsGo').onclick=()=>{$('ovNews').hidden=true;then()}}
-const JOBS={banker:{n:'銀行家',e:'🏦',d:'開局 +5,500 元'},analyst:{n:'少年股神',e:'🔮',d:'每局 3 次機會，每天只能選一檔，看明天這檔股票是漲還是跌（只知方向，不知幾檔）'},foodie:{n:'美食家',e:'🍜',d:'食物價格 4.5 折（普通版 4 折，每次吃飯幸福 +1），每樣食物 30% 機率免費'},green:{n:'環境學家',e:'🌱',d:'ESG 分數 ×1.5，ESG 卡出現機率 +22.5%，ESG 事件卡花費減半，每拿一張 ESG 卡 +35 元'},grind:{n:'大學牲',e:'💪',d:'打工金額 ×1.5（困難版 ×1.6）'},athlete:{n:'體育生',e:'🏃',d:'不會突發生病、吃飯最少只要吃 1 張、每天可打工 2 次（第 2 次只拿部分薪水）'}};
+const JOBS={banker:{n:'銀行家',e:'🏦',d:'開局 +5,500 元'},analyst:{n:'少年股神',e:'🔮',d:'每局 4 次機會，每天只能選一檔，看明天這檔股票是漲還是跌（只知方向，不知幾檔）'},foodie:{n:'美食家',e:'🍜',d:'食物價格 4.5 折（普通版 4 折，每次吃飯幸福 +1），每樣食物 30% 機率免費'},green:{n:'環境學家',e:'🌱',d:'ESG 分數 ×1.5，ESG 卡出現機率 +15%，ESG 事件卡花費減半，每拿一張 ESG 卡 +30 元'},grind:{n:'大學牲',e:'💪',d:'打工金額 ×1.45（困難版 ×1.6）'},athlete:{n:'體育生',e:'🏃',d:'不會突發生病、吃飯最少只要吃 1 張、打工飢餓和幸福都只減 1、每天可打工 2 次（第 2 次拿 85% 薪水）'}};
 const jobDesc=k=>{if(!(G&&G.days<=7))return JOBS[k].d;return{banker:'開局 +1,000 元',analyst:'每局 3 次機會，每天只能選一檔，看明天這檔股票是漲還是跌（只知方向，不知幾檔）',foodie:'食物價格 4.5 折（普通版 4 折），每樣食物 30% 機率免費',green:'ESG 卡出現機率 +15%，ESG 事件卡花費減半，每拿一張 ESG 卡 +30 元',grind:'打工金額 ×1.3（困難版 ×1.4）',athlete:JOBS[k].d}[k]};
 let RT=null,RNS=null;const RN=()=>{if(RT&&RT.mode==='play'&&RT.i<RT.a.length)return RT.a[RT.i++];const v=RNS?RNS():Math.random();if(RT&&RT.mode==='rec')RT.a.push(v);return v};
 const jobFood=()=>{const p=G&&G.players?G.players[G.turn]:null;return p&&p.job==='foodie'?(G.diff==='hard'?.45:.4):1};
 function hapAdj(p,d){return d}
-function drawPick(pool){const p=P();if(p&&p.job==='green'){const es=pool.filter(c=>c.esg);if(es.length&&es.length<pool.length){const b=es.length/pool.length;if(Math.random()<(G.days<=7?.15:.225)/(1-b))return pick(es)}}return pick(pool)}
+function drawPick(pool){const p=P();if(p&&p.job==='green'){const es=pool.filter(c=>c.esg);if(es.length&&es.length<pool.length){const b=es.length/pool.length;if(Math.random()<.15/(1-b))return pick(es)}}return pick(pool)}
 function pkBtn(p,s,i){const k=G.day+'|'+i,c=(p.peekLog||{})[k],ok=G.phase>=2&&G.phase<=3&&G.day<G.days&&!s.delisted;return `<button class='pk' data-pk='${i}' ${ok&&(c||(p.peek>0&&!(p.peekDay===G.day&&p.peekI!==i)))?'':'disabled'}>${c?'🔮明日：'+c:'🔮看明日（剩 '+(p.peek||0)+'）'}</button>`}
 function peekDir(i){const d=G.day+1;
  if(!G.tape||G.tape.day!==d){
@@ -870,7 +885,7 @@ function doPeek(i){const p=P(),k=G.day+'|'+i;p.peekLog=p.peekLog||{};if(!p.peekL
 function jobPick(p,then){G.phase=0;render();
  $('jobBody').innerHTML=`<div style='font-size:14px'>完整版・第 ${G.day} 天</div><h2 style='font-size:30px'>${esc(p.name)}，選一個職業</h2><p class='save' style='margin:0'>只能選一次，整局不能換。</p><div class='jobs'>${Object.entries(JOBS).map(([k,j])=>`<button data-j='${k}'><b>${j.e} ${j.n}</b>${jobDesc(k)}</button>`).join('')}</div>`;
  $('ovJob').hidden=false;
- $('jobBody').onclick=e=>{const b=e.target.closest&&e.target.closest('button[data-j]');if(!b)return;const k=b.dataset.j;p.job=k;if(k==='banker')p.money+=(G.days>7?5500:1000);if(k==='analyst')p.peek=3;log(`選了職業「${JOBS[k].e} ${JOBS[k].n}」`);$('ovJob').hidden=true;then()}}
+ $('jobBody').onclick=e=>{const b=e.target.closest&&e.target.closest('button[data-j]');if(!b)return;const k=b.dataset.j;p.job=k;if(k==='banker')p.money+=(G.days>7?5500:1000);if(k==='analyst')p.peek=G.days>7?4:3;log(`選了職業「${JOBS[k].e} ${JOBS[k].n}」`);$('ovJob').hidden=true;then()}}
 function moveMarket(){
  const nb=i=>isNews('ai')&&i===0?.25:isNews('foreign')&&i>0?.2:isNews('rate')?-.2:0;
  const mv=G.stocks.map((s,i)=>{let t=0;const w=[];for(let j=1;j<=s.max;j++){t+=1/j**s.pw;w.push(t)}let r=RN()*t,k=1;while(w[k-1]<r)k++;const pu=Math.min(.85,Math.max(.15,s.up-s.rev*(s.price-s.open)/s.open+nb(i))),up=s.price<=0||RN()<pu;return up?k:-k});
@@ -1042,13 +1057,13 @@ function newGame(){
 function food(){const f=pick(FOODS);return{...f,m:r5(f.m*D.fm*1.1),id:++G.uid}}
 function log(t){const p=P();G.log.unshift({d:G.day,t,who:p?p.name:'',c:p?p.color:'',pv:p&&/^(買進|賣出|放空|回補)|強制平倉|看了明天/.test(t)?G.turn:null})}
 const capOf=p=>10;
-const nextWp=p=>G.wn>=1&&p.job==='athlete'?r5(workPay()*(G.days>7?(G.diff==='hard'?.8:.6):.85)):workPay();
+const nextWp=p=>G.wn>=1&&p.job==='athlete'?r5(workPay()*.85):workPay();
 function clamp(p){const c=capOf(p);p.hunger=Math.min(c,p.hunger);p.happy=Math.min(c,Math.max(0,p.happy))}
 function fxList(c){const o=[];if(c.m)o.push([`${c.m>0?'+':'−'}${fmt(Math.abs(c.m))} 元`,c.m>0]);if(c.h)o.push([c.h>=99?'飢餓補滿':`飢餓 ${c.h>0?'+':'−'}${Math.abs(c.h)}`,c.h>0]);if(c.p)o.push([`幸福 ${c.p>0?'+':'−'}${Math.abs(c.p)}`,c.p>0]);if(c.pay)o.push([`之後 ${c.pay[1]} 天各 −${c.pay[0]}`,false]);if(c.back)o.push([`${c.back[1]} 天後 +${c.back[0]}`,true]);if(c.esg)o.push(['ESG +1',true]);if(c.oth)o.push([othText(c.oth),(c.oth.h||0)+(c.oth.p||0)>0]);return o.map(([t,g])=>`<span class="${g?'pos':'neg'}">${t}</span>`).join('')}
 function othText(o){return'其他人 '+[o.h?`飢餓 ${o.h>0?'+':'−'}${Math.abs(o.h)}`:'',o.p?`幸福 ${o.p>0?'+':'−'}${Math.abs(o.p)}`:''].filter(Boolean).join('、')}
 function av(p,big){try{if(p&&okPh(p.photo))return`<span class="av" style="background:#fff;overflow:hidden">${phImg(p.photo,'100%')}</span>`}catch(e){}const m=p.name.match(/^玩家\s*(\d)$/);return`<span class="av" style="background:${p.color}">${esc(m?m[1]:[...p.name][0]||'?')}</span>`}
 
-function nextTurn0(){
+function nextTurn0(){try{dayRec()}catch(e){}
  const n=G.players.length;let i=G.turn;
  for(let k=0;k<n;k++){
   i++;if(i>=n){i=0;G.day++;if(G.day<=G.days){RT=G.tape&&G.tape.day===G.day?{mode:'play',a:G.tape.a,i:0}:null;rollNews();moveMarket();RT=null}}
@@ -1183,14 +1198,14 @@ function liquidate(p,target,why){if(!hasPos(p))return;let got=0;while(p.money<ta
 function leave7(){G.phase=G.after||2;render()}
 const alive=()=>G.players.filter(q=>!q.over).length;
 const pileLocked=(p,t)=>!!(p&&p.lastPile&&p.pile2&&p.lastPile.t===t&&p.lastPile.day===G.day-1&&p.pile2.t===t&&p.pile2.day===G.day-2);
-function draw(t){if(G.phase!==2||G.card||pileLocked(P(),t))return;P().pile2=P().lastPile;P().lastPile={t,day:G.day};{const pool=(t==='ev'?EVENTS:FATES).filter(c=>!c.multi||alive()>1);const c={...drawPick(pool)};sfx(c.gold?'win':'card');if(c.m)c.m=r5(c.m*(c.m<0?D.neg:D.pos));if(c.n==='手機螢幕摔破'&&G.days<=7&&G.diff!=='hard')c.m=-300;if(c.pay)c.pay=[r5(c.pay[0]*D.neg),c.pay[1]];if(c.back)c.back=[r5(c.back[0]*D.pos),c.back[1]];if(c.esg&&c.m<0&&P().job==='green')c.m=r5(c.m/2);if(c.gold&&G.days<=7){c.m=r5(c.m/3);c.d=c.d.replace('3,000',fmt(c.m))}G.card=c}log(`${G.card.gold?'🏆 金卡！':''}抽到${t==='ev'?'事件':'命運'}卡「${G.card.n}」`);render()}
+function draw(t){if(G.phase!==2||G.card||pileLocked(P(),t))return;P().pile2=P().lastPile;P().lastPile={t,day:G.day};{const pool=(t==='ev'?EVENTS:FATES).filter(c=>!c.multi||alive()>1);const c={...drawPick(pool)};sfx(c.gold?'win':'card');if(c.gold)try{dmGold(c)}catch(e){};if(c.m)c.m=r5(c.m*(c.m<0?D.neg:D.pos));if(c.n==='手機螢幕摔破'&&G.days<=7&&G.diff!=='hard')c.m=-300;if(c.pay)c.pay=[r5(c.pay[0]*D.neg),c.pay[1]];if(c.back)c.back=[r5(c.back[0]*D.pos),c.back[1]];if(c.esg&&c.m<0&&P().job==='green')c.m=r5(c.m/2);if(c.gold&&G.days<=7){c.m=r5(c.m/3);c.d=c.d.replace('3,000',fmt(c.m))}G.card=c}log(`${G.card.gold?'🏆 金卡！':''}抽到${t==='ev'?'事件':'命運'}卡「${G.card.n}」`);render()}
 function resolve(doIt){
  const c=G.card,p=P();
- if(doIt){sfx(c.m>0||(c.back&&!c.m)?'coin':c.m<0||c.pay?'spend':c.p>0?'up':'down');p.money+=c.m;if(c.m<0)p.spend.事件意外+=-c.m;else p.earn+=c.m;p.hunger=c.h>=99?capOf(p):p.hunger+c.h;p.happy+=hapAdj(p,c.p);p.esg+=c.esg;if(c.esg)p.esgList.push(c.n);if(c.esg&&p.job==='green'){const sb=G.days>7?35:30;p.money+=sb;p.earn+=sb;log(`🌱 環境學家拿到 ESG 卡，獲得補貼 +${sb} 元`)}if(c.esg&&isNews('esgweek')){p.esgB=(p.esgB||0)+1;log('🌱 校園永續週：ESG 額外 +1 分')}if(c.pay)for(let k=1;k<=c.pay[1];k++)p.later.push({day:G.day+k,m:-c.pay[0],n:`${c.n}・分期`});if(c.back)p.later.push({day:G.day+c.back[1],m:c.back[0],n:`${c.n}・入帳`});clamp(p);if(c.oth){G.players.forEach(q=>{if(q!==p&&!q.over){q.hunger=Math.min(capOf(q),q.hunger+(c.oth.h||0));q.happy=Math.min(capOf(q),Math.max(0,q.happy+hapAdj(q,c.oth.p||0)))}})}log(`${c.t==='fa'?'接受命運':'執行'}「${c.n}」${c.oth?`（${othText(c.oth)}）`:''}`)}
+ if(doIt){sfx(c.m>0||(c.back&&!c.m)?'coin':c.m<0||c.pay?'spend':c.p>0?'up':'down');p.money+=c.m;if(c.m<0)p.spend.事件意外+=-c.m;else p.earn+=c.m;p.hunger=c.h>=99?capOf(p):p.hunger+c.h;p.happy+=hapAdj(p,c.p);p.esg+=c.esg;if(c.esg)p.esgList.push(c.n);if(c.esg&&p.job==='green'){const sb=30;p.money+=sb;p.earn+=sb;log(`🌱 環境學家拿到 ESG 卡，獲得補貼 +${sb} 元`)}if(c.esg&&isNews('esgweek')){p.esgB=(p.esgB||0)+1;log('🌱 校園永續週：ESG 額外 +1 分')}if(c.pay)for(let k=1;k<=c.pay[1];k++)p.later.push({day:G.day+k,m:-c.pay[0],n:`${c.n}・分期`});if(c.back)p.later.push({day:G.day+c.back[1],m:c.back[0],n:`${c.n}・入帳`});clamp(p);if(c.oth){G.players.forEach(q=>{if(q!==p&&!q.over){q.hunger=Math.min(capOf(q),q.hunger+(c.oth.h||0));q.happy=Math.min(capOf(q),Math.max(0,q.happy+hapAdj(q,c.oth.p||0)))}})}log(`${c.t==='fa'?'接受命運':'執行'}「${c.n}」${c.oth?`（${othText(c.oth)}）`:''}`)}
  else log(`跳過「${c.n}」`);
  G.card={...c,done:true};blue(p,()=>gate(3));
 }
-function work(){const p=P();if(G.phase!==3||G.worked||(p.noWork||[]).includes(G.day))return;G.wn=(G.wn||0)+1;G.worked=G.wn>=(p.job==='athlete'?2:1);sfx('coin');try{fxWork()}catch(e){}const wp=G.wn>1?r5(workPay()*(G.days>7?(G.diff==='hard'?.8:.6):.85)):workPay();p.money+=wp;p.earn+=wp;p.wk=(p.wk||0)+1;p.hunger-=2;const wh=2;p.happy+=hapAdj(p,-wh);clamp(p);log(`去打工：+${wp} 元，飢餓 −2、幸福 −${wh}`);blue(p,render)}
+function work(){const p=P();if(G.phase!==3||G.worked||(p.noWork||[]).includes(G.day))return;G.wn=(G.wn||0)+1;G.worked=G.wn>=(p.job==='athlete'?2:1);sfx('coin');try{fxWork()}catch(e){}const wp=G.wn>1?r5(workPay()*.85):workPay();p.money+=wp;p.earn+=wp;p.wk=(p.wk||0)+1;const wh=p.job==='athlete'?1:2;p.hunger-=wh;p.happy+=hapAdj(p,-wh);clamp(p);log(`去打工：+${wp} 元，飢餓 −${wh}、幸福 −${wh}`);blue(p,render)}
 function toggle(id){if(G.phase!==3)return;const i=G.sel.indexOf(id);i<0?G.sel.push(id):G.sel.splice(i,1);render()}
 function cost(){return P().hand.filter(f=>G.sel.includes(f.id)).reduce((a,f)=>a+fp(f),0)}
 function canAffordTwo(){const p=P(),c=p.hand.map(f=>fp(f)).sort((a,b)=>a-b);return p.job==='athlete'?c.length>=1&&c[0]<=p.money:c.length>=2&&c[0]+c[1]<=p.money}
@@ -1438,11 +1453,27 @@ function report(i,rk){
  <div><b>ESG 徽章</b><div class="badges" style="margin-top:6px">${p.esgList.map(n=>`<span class="badge"><svg viewBox="0 0 100 90"><use href="#leaf"/></svg>${n}</span>`).join('')||'<span class="note">這次沒有拿到 ESG 徽章</span>'}</div></div>
  <div><b>理財回顧：這個月錢花去哪</b><div class="bars" style="margin-top:6px">${bars}</div><p class="note" style="margin:6px 0 0">總支出 ${fmt(tot===1?0:tot)} 元・打工與事件收入 ${fmt(p.earn)} 元・最大宗是「${top[0]}」。${p.ins!=null?(p.ins?'有買學生平安保險。':'沒有買保險。'):''}</p></div>
  ${insReview(p)}
+ ${fbCard(p)}
  <div><b>投資損益</b>：<span class="${pnl(p)>=0?'up':'dn'}" style="font-weight:700">${pnl(p)>=0?'+':'−'}${fmt(Math.abs(pnl(p)))} 元</span><span class="note">　投入 ${fmt(p.inv?p.inv.cost:0)}・賣出 ${fmt(p.inv?p.inv.out:0)}・持股市值 ${fmt(stockVal(p))}</span></div>
  <div style="display:flex;justify-content:space-between;align-items:baseline"><span class="note">${s.parts}</span><span class="disp" style="font-size:30px;white-space:nowrap">${s.total<0?'破產':s.total+' 分'}</span></div>
  </div></div>`;
  $('card').hidden=false;$('rank').hidden=true;$('back').hidden=G.players.length<2;addShare(i,rk);
 }
+
+function spark(s,i,p){try{const all=s.hist||[],n=Math.min(7,all.length),off=all.length-n,h=all.slice(off),W=120,H=44;
+ if(!n)return'<svg aria-hidden="true"></svg>';
+ const lo=Math.min(s.open,...h),hi=Math.max(s.open,...h),X=k=>n>1?4+k*(W-12)/(n-1):W/2,Y=v=>5+(hi===lo?.5:(hi-v)/(hi-lo))*(H-10);
+ const P=h.map((v,k)=>[X(k),Y(v)]);let d=`M${P[0][0].toFixed(1)},${P[0][1].toFixed(1)}`;
+ for(let k=0;k<P.length-1;k++){const a=P[k-1]||P[k],b=P[k],c=P[k+1],e=P[k+2]||c;d+=` C${(b[0]+(c[0]-a[0])/6).toFixed(1)},${(b[1]+(c[1]-a[1])/6).toFixed(1)} ${(c[0]-(e[0]-b[0])/6).toFixed(1)},${(c[1]-(e[1]-b[1])/6).toFixed(1)} ${c[0].toFixed(1)},${c[1].toFixed(1)}`}
+ const last=h[n-1],pv=n>1?h[n-2]:s.open,col=last>=pv?'#d93a22':'#2d6a55',gid='spk'+i;
+ let g=`<defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${col}" stop-opacity=".38"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></linearGradient></defs>`;
+ if(n>1)g+=`<path d="${d} L${X(n-1).toFixed(1)},${H} L${X(0).toFixed(1)},${H} Z" fill="url(#${gid})"/>`;
+ g+=`<line x1="0" x2="${W}" y1="${Y(s.open).toFixed(1)}" y2="${Y(s.open).toFixed(1)}" stroke="#7a6450" stroke-width="1" stroke-dasharray="3 3" opacity=".7"/>`;
+ if(n>1)g+=`<path d="${d}" fill="none" stroke="${col}" stroke-width="2.6" stroke-linecap="round"/>`;
+ const bd=new Set((p&&p.lots||[]).filter(l=>l.s===i).map(l=>l.day-1-off).filter(k=>k>=0&&k<n));
+ bd.forEach(k=>{g+=`<circle cx="${X(k).toFixed(1)}" cy="${Y(h[k]).toFixed(1)}" r="3.5" fill="#2e6fb5" stroke="#fff" stroke-width="1.5"><title>買進</title></circle>`});
+ g+=`<circle cx="${X(n-1).toFixed(1)}" cy="${Y(last).toFixed(1)}" r="7" fill="${col}" opacity=".2"/><circle cx="${X(n-1).toFixed(1)}" cy="${Y(last).toFixed(1)}" r="4" fill="${col}" stroke="#fff" stroke-width="1.5"/>`;
+ return`<svg viewBox="0 0 ${W} ${H}" aria-label="${esc(s.n)} 最近 ${n} 天走勢，虛線是開盤價${bd.size?'，藍點是買進日':''}">${g}</svg>`}catch(e){return'<svg aria-hidden="true"></svg>'}}
 function insReview(p){if(p.ins==null)return'';const prem=p.spend.保險||0,n=p.sickN||0;
  if(p.ins){const sv=p.insSaved||0,net=sv-prem;return`<div><b>保險回顧</b>：<span class="${net>=0?'up':'dn'}" style="font-weight:700">${n?`保險幫你省了 ${fmt(sv)} 元`:'這個月沒有生病，保險沒用到'}</span><span class="note">　保費 ${fmt(prem)} 元・生病 ${n} 次・${net>=0?`淨賺 ${fmt(net)} 元`:`淨花 ${fmt(-net)} 元`}${net<0?'（保險買的是安心，不是賺錢）':''}</span></div>`}
  const ms=p.insMiss||0,cost=insCost();return`<div><b>保險回顧</b>：<span class="${ms>cost?'dn':'up'}" style="font-weight:700">${n?`沒買保險，多花了 ${fmt(ms)} 元`:'沒買保險，也沒有生病，省下保費'}</span><span class="note">　${n?`生病 ${n} 次・保費只要 ${fmt(cost)} 元・${ms>cost?`買了反而省 ${fmt(ms-cost)} 元`:`買了也只會省 ${fmt(ms)} 元`}`:`省下 ${fmt(cost)} 元保費，這次運氣不錯`}</span></div>`}
@@ -1483,10 +1514,9 @@ function render(){
  const c=G.card;
  {const tr=G.phase===2&&!G.card,sl=tr||G.phase===7;
   $('mkHint').textContent=tr?'抽卡前可以買賣':G.phase===7?'強制平倉湊飯錢（只拿 80%）':'大家看到同一個價格';
-  $('stocks').innerHTML=(G.stocks||[]).map((s,i)=>{const h=s.hist,prev=h.length>1?h[h.length-2]:s.open,d=s.price-prev,lo=Math.min(...h),hi=Math.max(...h),W=64,H=28;
-   const pts=h.map((v,k)=>`${h.length>1?(k/(h.length-1)*(W-4)+2).toFixed(1):W/2},${(H-3-(hi===lo?.5:(v-lo)/(hi-lo))*(H-6)).toFixed(1)}`).join(' ');
+  $('stocks').innerHTML=(G.stocks||[]).map((s,i)=>{const h=s.hist,prev=h.length>1?h[h.length-2]:s.open,d=s.price-prev;
    const q=held(p,i),cs=canSell(p,i),qs=heldS(p,i),cc=canCover(p,i);
-   return`<div class="stk"><b>${s.n}</b><svg viewBox="0 0 ${W} ${H}" aria-hidden="true"><polyline points="${pts}" fill="none" stroke="${s.price>=s.open?'var(--red)':'#2f8f4e'}" stroke-width="2" stroke-linejoin="round"/></svg><span class="pr">${fmt(s.price)}</span><span class="ch ${d>0?'up':d<0?'dn':''}">${s.delisted?'📛 已下市':h.length>1?(d>0?'▲ ':'▼ ')+fmt(Math.abs(d)):'開盤價'}・一檔 ${s.tick}</span><span></span>
+   return`<div class="stk"><b>${s.n}</b>${spark(s,i,p)}<span class="pr">${fmt(s.price)}</span><span class="ch ${d>0?'up':d<0?'dn':''}">${s.delisted?'📛 已下市':h.length>1?(d>0?'▲ ':'▼ ')+fmt(Math.abs(d)):'開盤價'}・一檔 ${s.tick}</span>${(()=>{const t=Math.round((s.price-s.open)/s.open*100);return`<span class="pct" style="background:${t>=0?'var(--red)':'#2d6a55'}">${t>0?'+':''}${t}%</span>`})()}
    <div class="hold"><span>持有 ${q}${q?`・可賣 ${cs}`:''}${qs?`・空 ${qs}（可補 ${cc}）`:''}</span><span class="tb"><button class="buy" data-b="${i}" ${tr&&s.price>0&&p.money>=s.price?'':'disabled'}>買進</button><button data-s="${i}" ${sl&&!s.delisted&&(G.phase===7?q:cs)?'':'disabled'}>賣出${G.phase===7?'（80%）':''}</button><button class="shrt" data-sh="${i}" ${tr&&!s.delisted&&s.price>0&&p.money>=s.price?'':'disabled'}>放空</button><button data-cv="${i}" ${sl&&!s.delisted&&(G.phase===7?qs:cc)?'':'disabled'}>回補${G.phase===7?'（80%）':''}</button>${p.job==='analyst'?pkBtn(p,s,i):''}</span></div></div>`}).join('');
   $('stocks').querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>askQty('buy',+b.dataset.b));
   $('stocks').querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>askQty('sell',+b.dataset.s));
@@ -1525,8 +1555,8 @@ function render(){
  const mn=p.job==='athlete'?1:2;if(eating&&!canAffordTwo()&&n<mn){e.disabled=false;e.textContent='沒錢了，餓肚子撐過去'}
  else{e.disabled=!eating||n<mn||cst>p.money;e.textContent=!eating?'先處理卡片':n<mn?`再選 ${mn-n} 張`:cst>p.money?`錢不夠（要 ${fmt(cst)} 元）`:`吃這 ${n} 樣，−${fmt(cst)} 元`}
 {const pk=p.hand.filter(f=>G.sel.includes(f.id));let h=p.hunger,full=false,dp=0;pk.forEach(f=>{if(f.h>=99)full=true;else h+=f.h;dp+=f.p});if(p.job==='foodie'&&G.diff!=='hard'&&G.days>7)dp+=1;
- $('preEat').innerHTML=eating&&pk.length?`吃完後：${preview(p,-cst,h-p.hunger,dp,full)}${!G.worked&&!(p.noWork||[]).includes(G.day)?`　｜　去打工後：${preview(p,nextWp(p),-2,-2)}`:''}`:eating&&!G.worked&&!(p.noWork||[]).includes(G.day)?`去打工後：${preview(p,nextWp(p),-2,-2)}`:''}
- {const nw=(p.noWork||[]).includes(G.day);$('work').disabled=!eating||G.worked||nw;$('work').textContent=nw?'養病中，今天不能打工':`去打工 +${G.wn>=1&&p.job==='athlete'?r5(workPay()*(G.days>7?(G.diff==='hard'?.8:.6):.85)):workPay()}`}
+ $('preEat').innerHTML=eating&&pk.length?`吃完後：${preview(p,-cst,h-p.hunger,dp,full)}${!G.worked&&!(p.noWork||[]).includes(G.day)?`　｜　去打工後：${preview(p,nextWp(p),p.job==='athlete'?-1:-2,p.job==='athlete'?-1:-2)}`:''}`:eating&&!G.worked&&!(p.noWork||[]).includes(G.day)?`去打工後：${preview(p,nextWp(p),p.job==='athlete'?-1:-2,p.job==='athlete'?-1:-2)}`:''}
+ {const nw=(p.noWork||[]).includes(G.day);$('work').disabled=!eating||G.worked||nw;$('work').textContent=nw?'養病中，今天不能打工':`去打工 +${G.wn>=1&&p.job==='athlete'?r5(workPay()*.85):workPay()}`}
  $('prompt').textContent=G.phase===8?`第 ${G.day} 天・${p.name}：突然生病了！`:G.phase===5?'這個月結束了！':G.phase===7?`第 ${G.day} 天・${p.name}：先賣股票湊飯錢`:G.phase===6?`第 ${G.day} 天・${p.name}：要不要買保險？`:G.phase===2&&!c?`第 ${G.day} 天・${p.name}：抽一張卡（抽卡前可以買賣股票）`:c&&!c.done?(c.t==='fa'?'命運卡一定要接受':'要不要執行這張事件卡？'):G.phase===3?`第 ${G.day} 天・${p.name}：挑至少 ${p.job==='athlete'?1:2} 張食物卡吃飯`:'';
  $('log').innerHTML=G.log.filter(l=>l.pv==null||l.pv===G.turn).slice(0,40).map(l=>`<li style="--c:${l.c}"><b>第${l.d}天${G.players.length>1?'・'+esc(l.who):''}</b>${l.t}</li>`).join('');
  try{tipCheck()}catch(e){}try{island()}catch(e){}try{saveSoon()}catch(e){}try{roomSoon()}catch(e){}
@@ -1582,6 +1612,7 @@ $('tip').onclick=e=>{if(e.target&&e.target.id==='tipOff'){TIPS.forEach(t=>TSEEN[
 const TUT=[
 ['目標','<p>撐到月底，別餓壞、別破產，還要吃得開心。</p><p>結算時分數最高的人獲勝：每 500 元 1 分＋幸福感＋飢餓度＋ESG 卡每張 2 分（完整版 1 分）。</p>'],
 ['開局設定','<ul><li>選人數、輸入名字，大家用同一台裝置輪流玩。</li><li>遊戲長度：課堂試玩版 7 天・2,500 元，或完整版 30 天・10,000 元。</li><li>第 1 天每人要選一個職業（銀行家、少年股神、美食家、環境學家、大學牲、體育生）。</li><li>難度可以自己選，第一次玩建議「普通」。</li></ul>'],
+['職業（第 1 天選，整局不能換）','<ul><li>🏦 <b>銀行家</b>：開局多 5,500 元（試玩版 1,000）。</li><li>🔮 <b>少年股神</b>：每局 4 次（試玩版 3 次）偷看明天某檔股票漲或跌。</li><li>🍜 <b>美食家</b>：食物打折，每樣 30% 機率免費。</li><li>🌱 <b>環境學家</b>：ESG 卡比較常出現，每張補貼 30 元，完整版 ESG 分數 ×1.5。</li><li>💪 <b>大學牲</b>：打工薪水 ×1.45（困難版 ×1.6，試玩版 ×1.3／×1.4）。</li><li>🏃 <b>體育生</b>：不會突發生病、最少吃 1 張、打工飢餓和幸福都只減 1、每天可打工 2 次（第 2 次 85% 薪水）。</li></ul><p>詳細數字在「規則說明」。</p>'],
 ['每回合四步驟','<p>畫面上方的進度列會顯示現在在哪一步：</p><ul><li>① 飢餓 −1</li><li>② 抽卡</li><li>③ 吃飯</li><li>④ 檢查數值</li></ul><p>每天每人各玩一回合。</p>'],
 ['抽卡','<p>點牌堆抽一張卡：</p><ul><li><b>事件卡</b>：可以選擇要不要做。</li><li><b>命運卡</b>：抽到就得接受，裡面藏了一張稀有金卡。</li></ul><p>同一疊最多連續抽 2 天。</p>'],
 ['吃飯','<p>從下方的食物手牌挑<b>至少 2 張</b>吃掉，會花錢，並補回飢餓度。按鈕上方會先預覽結果。</p><p>每人手牌 5 張，吃完會隨機補滿。</p>'],
@@ -1671,7 +1702,7 @@ function admDo(a,v){const A=admRun,P0=()=>P();
  case'stopen':A('單檔回開盤價',()=>{const s=G.stocks[+v];if(s.delisted)return;s.price=s.open;s.hist[s.hist.length-1]=s.price},true);break;
  case'stdel':A('單檔下市',()=>{const s=G.stocks[+v];if(s.delisted)return;s.price=Math.max(0,s.open-15*s.tick);s.hist[s.hist.length-1]=s.price;checkDelist();showDelist(()=>{})},true);break;
  case'ill':A('突發生病',()=>{const k=ILL[+v],p=P0(),full=illFee(k.m);G.illCard={...k,full,fee:p.ins?r5(full/2):full,no:(p.ill||0)+1};G.card=null;G.phase=8;sfx('sick');log(`${k.e} 突然${k.n}了！（管理員觸發）`)},true);break;
- case'card':A('指定抽卡',()=>{const sel=$('admCard').value,c={...(sel[0]==='e'?EVENTS:FATES)[+sel.slice(1)]};if(c.m)c.m=r5(c.m*(c.m<0?D.neg:D.pos));if(c.n==='手機螢幕摔破'&&G.days<=7&&G.diff!=='hard')c.m=-300;if(c.pay)c.pay=[r5(c.pay[0]*D.neg),c.pay[1]];if(c.back)c.back=[r5(c.back[0]*D.pos),c.back[1]];sfx(c.gold?'win':'card');G.card=c;G.phase=2;G.sel=[];log(`抽到${c.t==='ev'?'事件':'命運'}卡「${c.n}」（管理員指定）`)},true);break;
+ case'card':A('指定抽卡',()=>{const sel=$('admCard').value,c={...(sel[0]==='e'?EVENTS:FATES)[+sel.slice(1)]};if(c.m)c.m=r5(c.m*(c.m<0?D.neg:D.pos));if(c.n==='手機螢幕摔破'&&G.days<=7&&G.diff!=='hard')c.m=-300;if(c.pay)c.pay=[r5(c.pay[0]*D.neg),c.pay[1]];if(c.back)c.back=[r5(c.back[0]*D.pos),c.back[1]];sfx(c.gold?'win':'card');if(c.gold)try{dmGold(c)}catch(e){};G.card=c;G.phase=2;G.sel=[];log(`抽到${c.t==='ev'?'事件':'命運'}卡「${c.n}」（管理員指定）`)},true);break;
  case'give':A('指定食物',()=>{const p=P0(),f=FOODS[+$('admFood').value];p.hand.pop();p.hand.push({...f,m:r5(f.m*D.fm),id:++G.uid})});break;
  case'hand':A('重抽手牌',()=>{const p=P0();p.hand=[];for(let k=0;k<5;k++)p.hand.push(food())});break;
  }}
@@ -1733,14 +1764,72 @@ var fbAdapter={
    return{exists:true,data:()=>out}},
   async set(){}}}
 };
+/* ===== 彈幕 ===== */
+var DMOFF=null,DMSID=null,DMSEEN={},DMT0=0,DMLAST=0,DMON=localStorage.getItem('mdDm')!=='0';
+const DMQ=['我梭哈了','救命沒錢','+1','好餓','股神附身','韭菜收割','我先睡了','誰請我吃飯'],DME=['🍜','😭','📈','📉','🔥','💸','👍','🤣'];
+const DMBAD=['幹你娘','幹您娘','操你媽','操你妈','你媽的','你妈的','他媽的','他妈的','靠北','靠杯','機掰','雞掰','機八','雞巴','鸡巴','白癡','白痴','智障','腦殘','脑残','垃圾','去死','王八蛋','婊子','賤人','贱人','屁眼','三小','fuck','shit','bitch','dick','幹','操','屌','肏'];
+function dmClean(t){t=String(t||'').replace(/[\u0000-\u001f<>]/g,'').trim().slice(0,20);let o=t;DMBAD.forEach(w=>{o=o.split(new RegExp(w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'gi')).join('*'.repeat(Math.min(3,w.length)))});return o}
+function dmLayer(){let L=document.getElementById('dmL');if(!L){L=document.createElement('div');L.id='dmL';L.setAttribute('aria-live','polite');document.body.appendChild(L)}return L}
+function dmShow(v){if(!DMON&&!v.g)return;const L=dmLayer(),e=document.createElement('div'),me=v.u===FBUID;e.className='dm'+(me?' me':'')+(v.g?' gold':'');
+ const ph=okPh(v.ph)?`<img src="${v.ph}" alt="">`:esc([...String(v.n||'?')][0]||'?');
+ e.innerHTML=`<i>${ph}</i>${v.g?'🧧 ':''}<b>${esc(v.n||'')}</b>${esc(v.t||'')}`;
+ const rows=v.g?[1]:[0,1,2,3,4],row=rows[Math.floor(Math.random()*rows.length)];e.style.top=(row*40+4)+'px';
+ L.appendChild(e);const w=e.offsetWidth,W=innerWidth,dur=v.g?9000:Math.max(6000,7000+w*8);
+ e.animate([{transform:`translateX(${W}px)`},{transform:`translateX(${-w-20}px)`}],{duration:dur,easing:'linear'}).onfinish=()=>e.remove();
+ if(v.g)try{sfx('gold')}catch(x){}}
+async function dmSend(t,g){if(!G||!G.room||G.sample||!FBUID)return false;const now=Date.now();if(!g&&now-DMLAST<3000){dmTip('每 3 秒只能發一則');return false}
+ t=g?String(t).slice(0,20):dmClean(t);if(!t)return false;DMLAST=now;const p=G.players[0]||{};
+ const v={u:FBUID,n:String(p.name||'?').slice(0,8),t,g:!!g,ts:FB.serverTimestamp()};if(okPh(p.photo))v.ph=p.photo;
+ try{await FB.push(fbRef('danmaku/'+G.room.sid),v);return true}catch(e){dmTip('送不出去，等一下再試');return false}}
+function dmGold(c){if(!G||!G.room)return;const p=G.players[0]||{};dmSend(`抽到「${String(c.n||'金卡')}」！`.slice(0,20),true)}
+function dmTip(s){const h=document.getElementById('dmHint');if(h){h.textContent=s;h.classList.add('warn');setTimeout(()=>{h.textContent='最多 20 字・不雅字會變成 ***・每 3 秒一則';h.classList.remove('warn')},2000)}}
+function dmSub(){if(DMOFF){try{DMOFF()}catch(e){}DMOFF=null}DMSID=G.room.sid;DMSEEN={};DMT0=Date.now()-5000;
+ DMOFF=FB.onValue(FB.query(fbRef('danmaku/'+DMSID),FB.limitToLast(15)),s=>{s.forEach(c=>{const v=c.val();if(DMSEEN[c.key]||!v||typeof v!=='object')return;DMSEEN[c.key]=1;if(N(v.ts)>=DMT0)dmShow(v)})},()=>{})}
+function dmUI(){if(document.getElementById('dmBtn'))return;const b=document.createElement('button');b.id='dmBtn';b.type='button';b.textContent='💬';b.setAttribute('aria-label','彈幕');b.hidden=true;document.body.appendChild(b);
+ const P=document.createElement('div');P.id='dmBar';P.hidden=true;
+ P.innerHTML=`<div class="t"><span>💬 發彈幕給房間的人</span><button type="button" id="dmTog"></button><button type="button" id="dmX" aria-label="關閉">✕</button></div><div class="q">${DMQ.map(x=>`<button type="button" data-dq="${x}">${x}</button>`).join('')}</div><div class="em">${DME.map(x=>`<button type="button" data-dq="${x}">${x}</button>`).join('')}</div><form class="row" id="dmF"><input id="dmIn" maxlength="20" placeholder="自己打（最多 20 字）" autocomplete="off"><button class="go">送出</button></form><div class="note" id="dmHint">最多 20 字・不雅字會變成 ***・每 3 秒一則</div>`;
+ document.body.appendChild(P);const tog=()=>{$('dmTog').textContent='彈幕：'+(DMON?'開':'關');$('dmTog').classList.toggle('off',!DMON)};tog();
+ b.onclick=()=>{P.hidden=!P.hidden};$('dmX').onclick=()=>{P.hidden=true};
+ $('dmTog').onclick=()=>{DMON=!DMON;localStorage.setItem('mdDm',DMON?'1':'0');tog();if(!DMON)document.querySelectorAll('#dmL .dm:not(.gold)').forEach(e=>e.remove())};
+ P.querySelectorAll('[data-dq]').forEach(x=>x.onclick=()=>dmSend(x.dataset.dq));
+ $('dmF').onsubmit=async e=>{e.preventDefault();const i=$('dmIn');if(await dmSend(i.value))i.value=''}}
+setInterval(()=>{try{const on=!!(G&&G.room&&!G.sample&&FBDB&&FBUID);dmUI();$('dmBtn').hidden=!on;if(!on){$('dmBar').hidden=true;return}if(DMSID!==G.room.sid)dmSub()}catch(e){}},1500);
 /* 後台用的補充資料 */
 function deathOf(p){const l=(G.log||[]).find(l=>l.who===p.name&&/破產|錢用光|出局/.test(l.t));return l?{d:N(l.d),t:String(l.t).replace(/<[^>]*>/g,'').slice(0,40)}:null}
+function dayRec(){if(!G||G.sample||G.turn<0)return;const p=G.players[G.turn];if(!p||!G.day)return;try{fbDay(p)}catch(e){}if(!Array.isArray(p.hist))p.hist=[];p.hist[G.day-1]=[N(p.money),N(p.hunger),N(p.happy),N(assets(p))]}
+function fbVar(p){const s=p.spend||{};return N(s['食物'])+N(s['事件意外'])+N(s['醫藥'])}
+function fbDay(p){p.fbS=N(p.fbS);const v=fbVar(p);if(!Array.isArray(p.dsp))p.dsp=[];p.dsp[G.day-1]=Math.max(0,v-p.fbS);p.fbS=v;
+ const vals=[0,0,0];(p.lots||[]).forEach(l=>{vals[l.s]+=l.q*G.stocks[l.s].price});const a=assets(p),mx=Math.max(...vals);if(a>0)p.conc=Math.max(N(p.conc),mx/a)}
+const fbC=(v)=>Math.max(0,Math.min(100,Math.round(v)));
+function fbScores(p){const st=G.start||1,bud=st/G.days,d=(p.dsp||[]).filter(x=>x!=null);
+ const budget=p.over?0:d.length?fbC(d.filter(x=>x<=bud).length/d.length*100):60;
+ const prem=N((p.spend||{})['保險']),cost=typeof insCost==='function'?insCost():300;
+ const risk=p.ins?(N(p.insSaved)>0?100:70):(N(p.insMiss)>0?fbC(40-N(p.insMiss)/Math.max(1,cost)*15):40);
+ const ic=N(p.inv&&p.inv.cost),pl=typeof pnl==='function'?pnl(p):0,ret=ic?pl/ic:0;
+ const inv=ic?fbC(50+ret*150-(N(p.conc)>=.6?15:0)):50;
+ const earn=fbC(N(p.earn)/st/.6*100);
+ const esg=fbC(N(p.esg)/esgT()*100);
+ return{budget,risk,inv,earn,esg,ic,pl,ret,bud,d,cost,prem}}
+function fbCard(p){try{if(G.sample)return'';const s=fbScores(p),K=[['budget','🍱','預算控制'],['risk','🛡️','風險管理'],['inv','📈','投資判斷'],['earn','💪','開源能力'],['esg','🌱','永續選擇']];
+ const avg=K.reduce((a,k)=>a+s[k[0]],0)/5,gr=avg>=80?'A':avg>=65?'B':avg>=50?'C':'D';
+ let w=K[0];K.forEach(k=>{if(s[k[0]]<s[w[0]])w=k});
+ const over=s.d.filter(x=>x>s.bud).length;
+ const msg={budget:p.over?`這場破產出局了。每天平均只能花 ${fmt(Math.round(s.bud))} 元，先算好每天的額度再花。`:`${s.d.length} 天裡有 ${over} 天花超過每日預算 ${fmt(Math.round(s.bud))} 元。「先存再花」：先留好之後幾天的飯錢，剩下的才是可以自由花的錢。`,
+  risk:p.ins?`有買保險但這次沒用到。保險是「花小錢，避免大損失」，沒生病也不算浪費。`:N(p.insMiss)>0?`沒買保險又生病，醫藥費多付了 ${fmt(N(p.insMiss))} 元，保費只要 ${fmt(s.cost)} 元。保險是把無法預測的風險轉給保險公司。`:`這次沒買保險也沒生病，是運氣好。生病、意外沒辦法預測，保險是用小錢換安心。`,
+  inv:!s.ic?`這場沒有投資。投資有風險，但適量、分散投資能讓錢有機會變多。`:`股票投入 ${fmt(s.ic)} 元，${s.pl>=0?'賺了':'虧了'} ${fmt(Math.abs(Math.round(s.pl)))} 元（${s.ret>=0?'+':''}${Math.round(s.ret*100)}%）。${N(p.conc)>=.6?`最多曾經把 ${Math.round(N(p.conc)*100)}% 的資產押在同一檔。`:''}「不要把雞蛋放在同一個籃子」，分散投資可以降低風險。`,
+  earn:`打工和其他收入共 ${fmt(N(p.earn))} 元。只靠省錢有限，「開源」也很重要：有空檔就打工，讓收入跟得上支出。`,
+  esg:`拿到 ${N(p.esg)} 張 ESG 卡（${esgT()} 張可以拿永續稱號）。永續消費像是自備餐具、少用一次性用品，對環境好也常常比較省。`};
+ const col=v=>v>=65?'var(--green,#2d6a55)':v>=50?'#e9a400':'var(--red,#d93a22)';
+ const top=gr==='A'?'理財高手！五項都很平均':gr==='B'?'穩穩的，再補強一格就更好':gr==='C'?'及格了，但有一格拖累你':'這個月有點辛苦，從最弱的一格開始改';
+ return`<div class="fbx"><b>📊 你的理財能力</b><div class="fbg"><span class="fbgr">${gr}</span><span>${top}<br><small class="note">五項平均 ${Math.round(avg)} 分</small></span></div>
+ ${K.map(k=>`<div class="fbr"><span>${k[1]} ${k[2]}</span><div class="fbb"><i style="width:${s[k[0]]}%;background:${col(s[k[0]])}"></i></div><em>${k[0]==='inv'&&!s.ic?'—':s[k[0]]}</em></div>`).join('')}
+ <div class="fbw"><b>${w[1]} 最弱的一格：${w[2]}</b><br>${msg[w[0]]}</div></div>`}catch(e){return''}}
 function enrich(g,doc){if(!G||G.sample)return;const src=doc.status==='完成'&&G.rows?G.rows.map(r=>r.p):G.players;
  g.t0=N(G.t0||0);g.dur=G.t0?Math.max(0,Date.now()-G.t0):0;g.ver=typeof APPVER==='string'?APPVER:'';g.np=N(G.players.length);
  g.players=(doc.players||[]).map((q,i)=>{const p=src[i];if(!p||p.name.slice(0,8)!==q.name)return q;const sp=p.spend||{},dd=p.over?deathOf(p):null;
   return{...q,job:String(p.job||''),ins:!!p.ins,sick:N(p.sickN||0),earn:N(p.earn),invCost:N(p.inv&&p.inv.cost),
    spend:{food:N(sp['食物']),bill:N(sp['固定支出']),event:N(sp['事件意外']),med:N(sp['醫藥']),ins:N(sp['保險'])},
-   endDay:dd?dd.d:N(Math.min(G.day,G.days)),why:dd?dd.t:''}})}
+   endDay:dd?dd.d:N(Math.min(G.day,G.days)),why:dd?dd.t:'',fb:(()=>{try{const f=fbScores(p);return[f.budget,f.risk,f.inv,f.earn,f.esg]}catch(e){return null}})(),hist:(()=>{const h=Array.isArray(p.hist)?p.hist.slice():[],e=dd?dd.d:Math.min(G.day,G.days);if(e>0&&!h[e-1])h[e-1]=[N(p.money),N(p.hunger),N(p.happy),N(assets(p))];return Array.from(h,x=>x||0)})()}})}
 /* ===== 房間 ===== */
 const RMDAY=86400000;
 function rmCode(){return String(Math.floor(1000+Math.random()*9000))}
@@ -1893,7 +1982,7 @@ function endRoom(){const el=$('endFame');if(!el||!G||!G.room||G.sample||G.phase!
  el.innerHTML=rmListHTML(Object.entries(LVROWS).map(([k,v])=>({...v,me:k===FBUID})))+'<p class="save">想看歷史前 5 名，請按下面的「名人堂」。</p>'}
 function loadFame(el,first){if(el===$('endFame')){const t=el.previousElementSibling;if(G&&G.room&&!G.sample){liveOn();return endRoom()}if(t)t.textContent='名人堂・歷史前 5 名'}return loadFame0(el,first)}
 /* ===== 自動更新：打開網頁或回到報名表時，發現有新版就自動換成新版（網址不變） ===== */
-var APPVER='20261215j';
+var APPVER='20261216e';
 async function verCheck(){try{if(!$('ovStart'))return;
  const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();const v=String(j&&j.v||'');
  if(!v||v===APPVER)return;const k='mdUpd_'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');
