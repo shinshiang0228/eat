@@ -81,11 +81,11 @@ a.nm{color:var(--blue);cursor:pointer;text-decoration:underline}
 </style>
 </head>
 <body>
-<div class="top"><h1>🍜 月底了⋯我要吃飯・後台</h1><span class="sp"></span><span class="who" id="who"></span><button class="btn" id="reload" hidden>重新整理資料</button><button class="btn" id="out" hidden>登出</button></div>
+<div class="top"><h1>🍜 月底了⋯我要吃飯・後台</h1><span class="sp"></span><span class="who" id="who"></span><button class="btn" id="gtTop" data-p="gt" hidden>🎮 遊戲測試區</button><button class="btn" id="reload" hidden>重新整理資料</button><button class="btn" id="out" hidden>登出</button></div>
 <div id="gate" class="center"><h2>管理者登入</h2><p>只有指定的 Google 帳號可以看後台資料。</p><button class="btn red" id="login">用 Google 登入</button><p class="note" id="gmsg"></p></div>
 <div class="wrap" id="app" hidden>
  <nav id="nav">
-  <button data-p="ov" class="on">📊 總覽</button><button data-p="gm">📋 遊戲紀錄</button><button data-p="pl">🧑‍🎓 玩家分析</button><button data-p="dt">📉 每天走勢</button><button data-p="jb">💼 職業分析</button><button data-p="rm">🏠 房間紀錄</button><button data-p="fm">🏆 名人堂管理</button><button data-p="ph">🖼️ 照片管理</button><button data-p="dk">💬 彈幕管理</button><button data-p="ex">⬇️ 匯出報表</button><button data-p="gt">🎮 遊戲測試區</button>
+  <button data-p="ov" class="on">📊 總覽</button><button data-p="gm">📋 遊戲紀錄</button><button data-p="pl">🧑‍🎓 玩家分析</button><button data-p="dt">📉 每天走勢</button><button data-p="jb">💼 職業分析</button><button data-p="rm">🏠 房間紀錄</button><button data-p="fm">🏆 名人堂管理</button><button data-p="ph">🖼️ 照片管理</button><button data-p="dk">💬 彈幕管理</button><button data-p="ex">⬇️ 匯出報表</button>
  </nav>
  <main id="main"></main>
 </div>
@@ -116,8 +116,8 @@ $('out').onclick=()=>FB.signOut(auth);
 $('reload').onclick=()=>load();
 FB.getRedirectResult(auth).catch(()=>{});
 FB.onAuthStateChanged(auth,u=>{
- if(!u||u.isAnonymous){$('gate').hidden=false;$('app').hidden=true;$('out').hidden=true;$('reload').hidden=true;$('who').textContent='';return}
- $('who').textContent=u.email||'';$('out').hidden=false;$('reload').hidden=false;load()});
+ if(!u||u.isAnonymous){$('gate').hidden=false;$('app').hidden=true;$('out').hidden=true;$('reload').hidden=true;$('gtTop').hidden=true;$('who').textContent='';return}
+ $('who').textContent=u.email||'';$('out').hidden=false;$('reload').hidden=false;$('gtTop').hidden=false;load()});
 async function load(){
  $('gmsg').textContent='讀取資料中⋯';
  try{
@@ -129,8 +129,8 @@ async function load(){
    ROWS.push({gid:gm.id,i,t:N(gm.t),name:String(q.name||'？'),uid:gm.uid||'',mode:gm.mode||'',diff:gm.diff||'',room:gm.room||'',days:N(gm.days),day:N(q.endDay||gm.day),assets:N(q.assets),hunger:N(q.hunger),happy:N(q.happy),score:N(q.score),esg:N(q.esg),pnl:N(q.pnl),title:q.title||'',res,job:q.job,ins:q.ins,sick:q.sick,spend:q.spend,earn:q.earn,invCost:q.invCost,why:q.why||'',dur:N(gm.dur),np:N(gm.np||1),hist:Array.isArray(q.hist)?q.hist:(q.hist&&typeof q.hist==='object'?Object.keys(q.hist).sort((a,b)=>a-b).reduce((o,k)=>(o[+k]=q.hist[k],o),[]):[]),note:String(q.note||''),ver:String(gm.ver||''),pcount:(Array.isArray(gm.players)?gm.players:Object.values(gm.players||{})).filter(Boolean).length,rich:q.job!==undefined})}));
   $('gate').hidden=true;$('app').hidden=false;$('gmsg').textContent='';show(PAGE)
  }catch(e){$('gate').hidden=false;$('app').hidden=true;$('gmsg').textContent=e&&/permission/i.test(e.code||e.message||'')?'這個帳號沒有後台權限。請改用指定的 Google 帳號登入。':'讀取失敗：'+(e.code||e.message)}}
-document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>show(b.dataset.p));
-function show(p){PAGE=p;document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.p===p));({ov,gm,pl,dt,jb,rm,fm,ph,dk,ex,gt})[p]()}
+document.querySelectorAll('#nav button,#gtTop').forEach(b=>b.onclick=()=>show(b.dataset.p));
+function show(p){PAGE=p;document.querySelectorAll('#nav button,#gtTop').forEach(b=>b.classList.toggle('on',b.dataset.p===p));({ov,gm,pl,dt,jb,rm,fm,ph,dk,ex,gt})[p]()}
 /* ---------- 總覽 ---------- */
 function ov(){
  const today=twDay(Date.now()),fin=ROWS.filter(r=>r.res!=='中途放棄'),todayN=GAMES.filter(g=>twDay(N(g.t))===today).length;
