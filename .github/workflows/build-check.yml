@@ -1,0 +1,23 @@
+# 檢查：網站用的檔案（最外層）是不是由 src/ 打包出來的最新版本。
+# 如果有人直接改了最外層的 index.html，或改了 src/ 卻忘了打包，這裡會亮紅燈。
+name: 檢查打包
+on:
+  push:
+  pull_request:
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm run build
+      - name: 打包結果要跟 repo 裡的一樣
+        run: |
+          if ! git diff --quiet; then
+            echo "::error::網站檔案跟 src/ 不一致：請改 src/ 裡的檔案，再執行 npm run build，把結果一起 commit。"
+            git diff --stat
+            exit 1
+          fi

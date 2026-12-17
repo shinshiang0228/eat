@@ -1,0 +1,20 @@
+{
+  "hosting": {
+    "public": ".",
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**",
+      "src/**",
+      "scripts/**",
+      "eat網站/**",
+      "package.json",
+      "package-lock.json",
+      "*.md"
+    ],
+    "headers": [
+      {"source": "/version.json", "headers": [{"key": "Cache-Control", "value": "no-store"}]},
+      {"source": "**/*.html", "headers": [{"key": "Cache-Control", "value": "no-cache"}]}
+    ]
+  }
+}
