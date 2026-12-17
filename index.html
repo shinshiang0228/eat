@@ -1121,7 +1121,7 @@ function pass(){
 }
 function startTurn0(){
  const p=P();if(qzDue(p))return qzShow(p,startTurn0);G.card=null;G.worked=false;G.wn=0;G.sel=[];if(p.job===undefined)return jobPick(p,startTurn);G.stT=G.day+'-'+G.turn;try{const q=G.players[G.turn];if(q){q.ah=q.ah||[];q.ah[G.day-1]=assets(q)}}catch(e){};
- p.hunger-=D.hd;if(p.hunger<=0)p.hz=G.day;log(`新的一天，飢餓度 −${D.hd}`);
+ p.hunger-=D.hd;if(p.hunger<=0)p.hz=G.day;log(`新的一天，飢餓度 −${D.hd}`);try{fxApply(p)}catch(e){}
  (p.later||[]).filter(x=>x.day===G.day).forEach(x=>{p.money+=x.m;if(x.m<0)p.spend.事件意外+=-x.m;else p.earn+=x.m;log(`${x.n}：${x.m>0?'+':'−'}${fmt(Math.abs(x.m))} 元`)});p.later=(p.later||[]).filter(x=>x.day>G.day);
  const b=G.bills[G.day];if(b){p.money-=b.m;p.spend.固定支出+=b.m;log(`固定支出：${b.n} −${fmt(b.m)} 元`)}
  if(isNews('rain')){p.happy=Math.max(0,p.happy+hapAdj(p,-1));log('🌧️ 梅雨季：幸福 −1')}
@@ -1249,11 +1249,12 @@ function forceAll(){const p=P();if(G.phase!==7)return;let got=0;while(p.money<ne
 function liquidate(p,target,why){if(!hasPos(p))return;let got=0;while(p.money<target&&hasPos(p))got+=forceOneAny(p);if(got)log(`為了${why}，股票被強制平倉，拿回 ${fmt(got)} 元（未到期的只拿 80%）`)}
 function leave7(){G.phase=G.after||2;render()}
 const alive=()=>G.players.filter(q=>!q.over).length;
+const multiOK=()=>alive()>1||!!(G&&G.room&&!G.sample);
 const pileLocked=(p,t)=>!!(p&&p.lastPile&&p.pile2&&p.lastPile.t===t&&p.lastPile.day===G.day-1&&p.pile2.t===t&&p.pile2.day===G.day-2);
-function draw(t){if(G.phase!==2||G.card||pileLocked(P(),t))return;P().pile2=P().lastPile;P().lastPile={t,day:G.day};{const pool=(t==='ev'?EVENTS:FATES).filter(c=>!c.multi||alive()>1);const c={...drawPick(pool)};sfx(c.gold?'win':'card');if(c.gold)try{dmGold(c)}catch(e){};if(c.m)c.m=r5(c.m*(c.m<0?D.neg:D.pos));if(c.n==='手機螢幕摔破'&&G.days<=7&&G.diff!=='hard')c.m=-300;if(c.pay)c.pay=[r5(c.pay[0]*D.neg),c.pay[1]];if(c.back)c.back=[r5(c.back[0]*D.pos),c.back[1]];if(c.esg&&c.m<0&&P().job==='green')c.m=r5(c.m/2);if(c.gold&&G.days<=7){c.m=r5(c.m/3);c.d=c.d.replace('3,000',fmt(c.m))}G.card=c}log(`${G.card.gold?'🏆 金卡！':''}抽到${t==='ev'?'事件':'命運'}卡「${G.card.n}」`);render()}
+function draw(t){if(G.phase!==2||G.card||pileLocked(P(),t))return;P().pile2=P().lastPile;P().lastPile={t,day:G.day};{const pool=(t==='ev'?EVENTS:FATES).filter(c=>!c.multi||multiOK());const c={...drawPick(pool)};sfx(c.gold?'win':'card');if(c.gold)try{dmGold(c)}catch(e){};if(c.m)c.m=r5(c.m*(c.m<0?D.neg:D.pos));if(c.n==='手機螢幕摔破'&&G.days<=7&&G.diff!=='hard')c.m=-300;if(c.pay)c.pay=[r5(c.pay[0]*D.neg),c.pay[1]];if(c.back)c.back=[r5(c.back[0]*D.pos),c.back[1]];if(c.esg&&c.m<0&&P().job==='green')c.m=r5(c.m/2);if(c.gold&&G.days<=7){c.m=r5(c.m/3);c.d=c.d.replace('3,000',fmt(c.m))}G.card=c}log(`${G.card.gold?'🏆 金卡！':''}抽到${t==='ev'?'事件':'命運'}卡「${G.card.n}」`);render()}
 function resolve(doIt){
  const c=G.card,p=P();
- if(doIt){sfx(c.m>0||(c.back&&!c.m)?'coin':c.m<0||c.pay?'spend':c.p>0?'up':'down');p.money+=c.m;if(c.m<0)p.spend.事件意外+=-c.m;else p.earn+=c.m;p.hunger=c.h>=99?capOf(p):p.hunger+c.h;p.happy+=hapAdj(p,c.p);p.esg+=c.esg;if(c.esg)p.esgList.push(c.n);if(c.esg&&p.job==='green'){const sb=30;p.money+=sb;p.earn+=sb;log(`🌱 環境學家拿到 ESG 卡，獲得補貼 +${sb} 元`)}if(c.esg&&isNews('esgweek')){p.esgB=(p.esgB||0)+1;log('🌱 校園永續週：ESG 額外 +1 分')}if(c.pay)for(let k=1;k<=c.pay[1];k++)p.later.push({day:G.day+k,m:-c.pay[0],n:`${c.n}・分期`});if(c.back)p.later.push({day:G.day+c.back[1],m:c.back[0],n:`${c.n}・入帳`});clamp(p);if(c.oth){G.players.forEach(q=>{if(q!==p&&!q.over){q.hunger=Math.min(capOf(q),q.hunger+(c.oth.h||0));q.happy=Math.min(capOf(q),Math.max(0,q.happy+hapAdj(q,c.oth.p||0)))}})}log(`${c.t==='fa'?'接受命運':'執行'}「${c.n}」${c.oth?`（${othText(c.oth)}）`:''}`)}
+ if(doIt){sfx(c.m>0||(c.back&&!c.m)?'coin':c.m<0||c.pay?'spend':c.p>0?'up':'down');p.money+=c.m;if(c.m<0)p.spend.事件意外+=-c.m;else p.earn+=c.m;p.hunger=c.h>=99?capOf(p):p.hunger+c.h;p.happy+=hapAdj(p,c.p);p.esg+=c.esg;if(c.esg)p.esgList.push(c.n);if(c.esg&&p.job==='green'){const sb=30;p.money+=sb;p.earn+=sb;log(`🌱 環境學家拿到 ESG 卡，獲得補貼 +${sb} 元`)}if(c.esg&&isNews('esgweek')){p.esgB=(p.esgB||0)+1;log('🌱 校園永續週：ESG 額外 +1 分')}if(c.pay)for(let k=1;k<=c.pay[1];k++)p.later.push({day:G.day+k,m:-c.pay[0],n:`${c.n}・分期`});if(c.back)p.later.push({day:G.day+c.back[1],m:c.back[0],n:`${c.n}・入帳`});clamp(p);if(c.oth)try{fxSend(c)}catch(e){}if(c.oth){G.players.forEach(q=>{if(q!==p&&!q.over){q.hunger=Math.min(capOf(q),q.hunger+(c.oth.h||0));q.happy=Math.min(capOf(q),Math.max(0,q.happy+hapAdj(q,c.oth.p||0)))}})}log(`${c.t==='fa'?'接受命運':'執行'}「${c.n}」${c.oth?`（${othText(c.oth)}）`:''}`)}
  else log(`跳過「${c.n}」`);
  G.card={...c,done:true};starve(p,()=>gate(3));
 }
@@ -1595,7 +1596,7 @@ function render0(){
  $('esg').textContent=`${p.esg} 張・+${esgPts(p)} 分`;$('esgW').textContent=`每張 ${esgW()*(p.job==='green'?(G.days>7?1.5:1):1)} 分・${esgT()} 張拿稱號`;
  $('track').innerHTML=p.esgList.map(n=>`<span>${n}</span>`).join('')||'<span style="background:none;color:var(--mute);padding:0">還沒有，抽事件卡做永續選擇吧</span>';
  {const c0=$("phase").children[0];if(c0)c0.textContent=`① 飢餓 −${D.hd}`}[...$('phase').children].forEach((el,i)=>el.classList.toggle('on',i+1===G.phase));
- const drawing=G.phase===2&&!G.card;[['pEv','ev',EVENTS],['pFa','fa',FATES]].forEach(([id,t,arr])=>{const lk=pileLocked(p,t);$(id).disabled=!drawing||lk;$(id).dataset.n=lk&&drawing?'連抽 2 天了':arr.filter(c=>!c.multi||alive()>1).length+' 張'});
+ const drawing=G.phase===2&&!G.card;[['pEv','ev',EVENTS],['pFa','fa',FATES]].forEach(([id,t,arr])=>{const lk=pileLocked(p,t);$(id).disabled=!drawing||lk;$(id).dataset.n=lk&&drawing?'連抽 2 天了':arr.filter(c=>!c.multi||multiOK()).length+' 張'});
  const c=G.card;
  {const tr=G.phase===2&&!G.card,sl=tr||G.phase===7;
   $('mkHint').textContent=tr?'抽卡前可以買賣':G.phase===7?'強制平倉湊飯錢（只拿 80%）':'大家看到同一個價格';
@@ -1879,7 +1880,19 @@ function dmUI(){if(document.getElementById('dmBtn'))return;const b=document.crea
  $('dmTog').onclick=()=>{DMON=!DMON;localStorage.setItem('mdDm',DMON?'1':'0');tog();if(!DMON)document.querySelectorAll('#dmL .dm:not(.gold)').forEach(e=>e.remove())};
  P.querySelectorAll('[data-dq]').forEach(x=>x.onclick=()=>dmSend(x.dataset.dq));
  $('dmF').onsubmit=async e=>{e.preventDefault();const i=$('dmIn');if(await dmSend(i.value))i.value=''}}
-setInterval(()=>{try{const on=!!(G&&G.room&&!G.sample&&FBDB&&FBUID);dmUI();$('dmBtn').hidden=!on;if(!on){$('dmBar').hidden=true;return}if(DMSID!==G.room.sid)dmSub()}catch(e){}},1500);
+setInterval(()=>{try{const on=!!(G&&G.room&&!G.sample&&FBDB&&FBUID);dmUI();$('dmBtn').hidden=!on;if(!on){$('dmBar').hidden=true;return}if(DMSID!==G.room.sid)dmSub();if(FXSID!==G.room.sid)fxSub()}catch(e){}},1500);
+/* 連線：「其他人 ±」卡傳給房間裡其他人，下一回合開始時套用 */
+var FXOFF=null,FXSID='';
+function fxSend(c){if(!G||!G.room||G.sample||!FBDB||!FBUID||!c.oth)return;const p=G.players[0]||{};
+ const v={u:FBUID,n:String(p.name||'?').slice(0,8),c:String(c.n||'').slice(0,12),h:N(c.oth.h||0),p:N(c.oth.p||0),d:N(G.day),ts:FB.serverTimestamp()};
+ FB.push(fbRef('roomFx/'+G.room.sid),v).catch(()=>{})}
+function fxSub(){if(FXOFF){try{FXOFF()}catch(e){}FXOFF=null}FXSID=G.room.sid;
+ FXOFF=FB.onValue(FB.query(fbRef('roomFx/'+FXSID),FB.limitToLast(40)),s=>{if(!G||!G.room||G.room.sid!==FXSID)return;G.fxSeen=G.fxSeen||{};G.fxQ=G.fxQ||[];const t0=N(G.t0)-60000;
+  s.forEach(c=>{const v=c.val();if(G.fxSeen[c.key]||!v||typeof v!=='object')return;G.fxSeen[c.key]=1;if(v.u===FBUID||N(v.ts)<t0)return;
+   G.fxQ.push({n:String(v.n||'?').slice(0,8),c:String(v.c||'').slice(0,12),h:Math.max(-5,Math.min(5,N(v.h))),p:Math.max(-5,Math.min(5,N(v.p)))});});try{saveSoon()}catch(e){}},()=>{})}
+function fxApply(p){if(!G||!G.room||G.sample||!G.fxQ||!G.fxQ.length||p.over)return;const q=G.fxQ.splice(0);
+ q.forEach(x=>{p.hunger=Math.min(capOf(p),p.hunger+x.h);p.happy=Math.min(capOf(p),Math.max(0,p.happy+hapAdj(p,x.p)));
+  log(`👥 ${esc(x.n)} 抽到「${esc(x.c)}」，你也被影響：${othText({h:x.h,p:x.p}).replace('其他人 ','')}`)});clamp(p)}
 /* 後台用的補充資料 */
 function deathOf(p){const l=(G.log||[]).find(l=>l.who===p.name&&/破產|錢用光|出局/.test(l.t));return l?{d:N(l.d),t:String(l.t).replace(/<[^>]*>/g,'').slice(0,40)}:null}
 function dayRec(){if(!G||G.sample||G.turn<0)return;const p=G.players[G.turn];if(!p||!G.day)return;try{fbDay(p)}catch(e){}if(!Array.isArray(p.hist))p.hist=[];p.hist[G.day-1]=[N(p.money),N(p.hunger),N(p.happy),N(assets(p))]}
@@ -2069,7 +2082,7 @@ function endRoom(){const el=$('endFame');if(!el||!G||!G.room||G.sample||G.phase!
  el.innerHTML=rmListHTML(Object.entries(LVROWS).map(([k,v])=>({...v,me:k===FBUID})))+'<p class="save">想看歷史前 5 名，請按下面的「名人堂」。</p>'}
 function loadFame(el,first){if(el===$('endFame')){const t=el.previousElementSibling;if(G&&G.room&&!G.sample){liveOn();return endRoom()}if(t)t.textContent='名人堂・歷史前 5 名'}return loadFame0(el,first)}
 /* ===== 自動更新：打開網頁或回到報名表時，發現有新版就自動換成新版（網址不變） ===== */
-var APPVER='20261217c';
+var APPVER='20261217d';
 async function verCheck(){try{if(!$('ovStart'))return;
  const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();const v=String(j&&j.v||'');
  if(!v||v===APPVER)return;const k='mdUpd_'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');
