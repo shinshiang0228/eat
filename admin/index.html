@@ -250,7 +250,7 @@ const PCOLS=[['名字',x=>x.name],['場數',x=>x.n],['撐完',x=>x.ok],['破產'
 
 /* ---------- 彈幕管理 ---------- */
 async function dk(){$('main').innerHTML='<h2>彈幕管理</h2><p class="note">讀取中⋯</p>';let all=[];
- try{const r=await FB.get(FB.ref(db,'danmaku'));r.forEach(sc=>{sc.forEach(c=>{const v=c.val();if(v&&typeof v==='object')all.push({sid:sc.key,id:c.key,...v})})})}catch(e){$('main').innerHTML='<h2>彈幕管理</h2><p class="note">讀取失敗：'+esc(e.code||e.message)+'</p>';return}
+ try{const r=await FB.get(FB.ref(db,'danmaku'));r.forEach(sc=>{sc.forEach(c=>{const v=c.val();if(v&&typeof v==='object'&&!(typeof v.t==='string'&&v.t.startsWith('\u2063fx|')))all.push({sid:sc.key,id:c.key,...v})})})}catch(e){$('main').innerHTML='<h2>彈幕管理</h2><p class="note">讀取失敗：'+esc(e.code||e.message)+'</p>';return}
  all.sort((a,b)=>N(b.ts)-N(a.ts));const code={};Object.entries(ROOMS).forEach(([k,v])=>{if(v&&v.sid)code[v.sid]=k});
  $('main').innerHTML=`<h2>彈幕管理</h2><p class="note" style="margin-bottom:10px">連線房間裡大家發的彈幕，最新的在上面（最多顯示 300 則）。不雅字在送出時已經自動變成 ***，漏掉的可以在這裡刪。刪除舊房間時彈幕也會一起刪。共 ${all.length} 則。</p>
  <div class="tw"><table><thead><tr><th>時間</th><th>房間</th><th>名字</th><th>內容</th><th></th></tr></thead><tbody>${all.slice(0,300).map(x=>`<tr><td>${tw(N(x.ts))}</td><td>${esc(code[x.sid]||'（已結束）')}</td><td>${esc(x.n||'')}</td><td>${x.g?'🧧 ':''}${esc(x.t||'')}</td><td><button class="btn red" data-dk="${esc(x.sid)}/${esc(x.id)}">刪除</button></td></tr>`).join('')||'<tr><td colspan="5">還沒有彈幕</td></tr>'}</tbody></table></div>`;
