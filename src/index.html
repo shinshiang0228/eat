@@ -916,7 +916,7 @@ html.fx4on body.fx4Mono>main,html.fx4on body.fx4Mono>header.top,html.fx4on body.
 <div class="isl" id="isl" hidden role="status" aria-live="polite"><span class="dot" id="islDot"></span><span class="sm" id="islWho"></span><span class="m" id="islMoney"></span><span class="sm" id="islSt"></span></div>
 
 <div class="tip" id="tip" role="status" hidden></div>
-<div class="ver" aria-hidden="true">版本 2.72.1</div>
+<div class="ver" aria-hidden="true">版本 2.72.2</div>
 <button class="btn alt admfab ownerOnly" id="admBtn" hidden>🛠 管理員</button>
 <div class="ov" id="ovJob" hidden><div class="sheet"><div class="bd pass" id="jobBody"></div></div></div>
 <div class="ov" id="ovAdmin" hidden>
@@ -1002,7 +1002,7 @@ function moveMarket(){
  const mv=G.stocks.map((s,i)=>{let t=0;const w=[];for(let j=1;j<=s.max;j++){t+=1/j**s.pw;w.push(t)}let r=RN()*t,k=1;while(w[k-1]<r)k++;const pu=Math.min(.85,Math.max(.15,s.up-s.rev*(s.price-s.open)/s.open+nb(i))),up=s.price<=0||RN()<pu;return up?k:-k});
  const upSum=mv.filter((x,i)=>x>0&&!G.stocks[i].delisted).reduce((a,b)=>a+b,0);
  if(isNews('panic')){const dd=[];G.stocks.forEach(s=>{if(s.delisted){s.hist.push(0);return}const k=1+Math.floor(RN()*4);dd.push(`${s.n} −${k} 檔`);s.price=Math.max(0,s.price-k*s.tick);s.hist.push(s.price)});G.crashDay=G.day;G.log.unshift({d:G.day,t:`📉 恐慌賣壓！${dd.join('、')}`,who:'股市',c:''})}
- else if(upSum>8&&!todayNews()&&RN()<.45){G.stocks.forEach(s=>{if(s.delisted){s.hist.push(0);return}s.price=Math.max(0,s.price-4*s.tick);s.hist.push(s.price)});G.crashDay=G.day;G.log.unshift({d:G.day,t:'📉 股災！三檔股票全部下跌 4 檔',who:'股市',c:''})}
+ else if(upSum>=10&&!todayNews()&&RN()<.45){G.stocks.forEach(s=>{if(s.delisted){s.hist.push(0);return}s.price=Math.max(0,s.price-4*s.tick);s.hist.push(s.price)});G.crashDay=G.day;G.log.unshift({d:G.day,t:'📉 股災！三檔股票全部下跌 4 檔',who:'股市',c:''})}
  else G.stocks.forEach((s,i)=>{if(s.delisted){s.hist.push(0);return}s.price=Math.max(0,s.price+mv[i]*s.tick);s.hist.push(s.price)});
  checkDelist();
 }
@@ -2152,7 +2152,7 @@ function endRoom(){const el=$('endFame');if(!el||!G||!G.room||G.sample||G.phase!
  el.innerHTML=rmListHTML(Object.entries(LVROWS).map(([k,v])=>({...v,me:k===FBUID})))+'<p class="save">想看歷史前 5 名，請按下面的「名人堂」。</p>'}
 function loadFame(el,first){if(el===$('endFame')){const t=el.previousElementSibling;if(G&&G.room&&!G.sample){liveOn();return endRoom()}if(t)t.textContent='名人堂・歷史前 5 名'}return loadFame0(el,first)}
 /* ===== 自動更新：打開網頁或回到報名表時，發現有新版就自動換成新版（網址不變） ===== */
-var APPVER='20261217l';
+var APPVER='20261217m';
 async function verCheck(){try{if(!$('ovStart'))return;
  const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();const v=String(j&&j.v||'');
  if(!v||v===APPVER)return;const k='mdUpd_'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');
