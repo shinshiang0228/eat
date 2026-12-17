@@ -243,7 +243,7 @@ async function staleGo(){const S=stale();if(!S.length)return;
    else if(x.w==='snap'){const ref=FB.push(FB.ref(db,'fame/'+x.k)),row={...x.v,name:nw,sn:x.v.name};await FB.set(ref,row);FAME[x.k][ref.key]=row}
    else{await FB.update(FB.ref(db,'roomPlayers/'+x.sid+'/'+x.uid),{name:nw,t:FB.serverTimestamp()});x.v.name=nw}n++}
   alert(`完成：同步了 ${n} 筆名字。`)}catch(e){alert(`同步到一半失敗（完成 ${n} 筆）：`+(e.code||e.message))}
- gm()}
+ (PAGE==='fm'?fm:gm)()}
 async function syncName(r,old,nw){const L=links(r,old);let f=0,m=0;
  for(const x of L){
   if(x.w==='fame'){await FB.update(FB.ref(db,'fame/'+x.k+'/'+x.id),{name:nw});x.v.name=nw;f++}
@@ -353,9 +353,24 @@ async function rmOldGo(){const O=oldRooms();if(!O.n)return;if(!confirm(`確定�
  try{await FB.update(FB.ref(db),O.up);Object.keys(O.up).forEach(k=>{const [a,id]=k.split('/');if(a==='rooms')delete ROOMS[id];else if(a==='roomPlayers')delete RP[id]});rm();alert(`已刪除 ${O.n} 間舊房間。`)}
  catch(e){b.disabled=false;b.textContent='🧹 刪除舊房間';alert('刪除失敗：'+(e.code||e.message))}}
 /* ---------- 名人堂管理 ---------- */
-function fm(){const L=[];['hard','normal'].forEach(k=>Object.entries(FAME[k]).forEach(([id,v])=>{if(v&&!v.del)L.push({k,id,...v})}));L.sort((a,b)=>(a.k>b.k?1:-1)||N(b.score)-N(a.score));
- $('main').innerHTML=`<h2>名人堂管理</h2><p class="note" style="margin-bottom:10px">這裡是新網站寫進 Firebase 的名人堂紀錄。刪除後就不會再出現在名人堂（無法復原）。舊網站的名人堂紀錄是寫在網頁裡的，不在這裡。</p><div class="tw"><table><thead><tr><th>難度</th><th>名字</th><th>稱號</th><th class="n">分數</th><th class="n">總資產</th><th>模式</th><th>時間</th><th></th></tr></thead><tbody>${L.map(r=>`<tr><td>${r.k==='hard'?'困難':'普通'}</td><td>${esc(r.name)}</td><td>${esc(r.title)}</td><td class="n">${N(r.score)}</td><td class="n">${fmt(r.assets)}</td><td>${esc(r.mode)}</td><td>${tw(N(r.t))}</td><td><button class="btn" data-k="${r.k}" data-id="${esc(r.id)}">刪除</button></td></tr>`).join('')||'<tr><td colspan="8">還沒有紀錄</td></tr>'}</tbody></table></div>`;
- document.querySelectorAll('button[data-id]').forEach(b=>b.onclick=async()=>{const r=L.find(x=>x.id===b.dataset.id);if(!confirm(`確定要把「${r.name}」${r.score} 分從名人堂刪除嗎？刪除後無法復原。`))return;b.disabled=true;try{const fv=FAME[b.dataset.k][b.dataset.id];if(fv&&fv.sn){await FB.update(FB.ref(db,'fame/'+b.dataset.k+'/'+b.dataset.id),{del:1});fv.del=1}else{await FB.remove(FB.ref(db,'fame/'+b.dataset.k+'/'+b.dataset.id));delete FAME[b.dataset.k][b.dataset.id]}fm()}catch(e){b.disabled=false;alert('刪除失敗：'+(e.code||e.message))}})}
+function fmList(){const L=[],ovr=new Set();
+ ['hard','normal'].forEach(k=>Object.values(FAME[k]||{}).forEach(v=>{if(v&&v.sn)ovr.add(k+'|'+N(v.t)+'|'+v.sn)}));
+ ['hard','normal'].forEach(k=>{Object.entries(FAME[k]||{}).forEach(([id,v])=>{if(v&&!v.del)L.push({k,id,w:'fame',v})});
+  (FSNAP[k]||[]).forEach(v=>{if(!ovr.has(k+'|'+N(v.t)+'|'+v.name))L.push({k,w:'snap',v})})});
+ L.sort((a,b)=>a.k===b.k?N(b.v.score)-N(a.v.score)||N(a.v.t)-N(b.v.t):(a.k>b.k?1:-1));const rk={hard:0,normal:0};L.forEach(x=>x.rank=++rk[x.k]);return L}
+async function fmRen(x){const old=x.v.name;let v=prompt(`「${old}」${N(x.v.score)} 分要改成什麼名字？（最多 8 個字）\n遊戲紀錄和房間排行裡同一筆也會一起改。`,old);if(v==null)return;v=v.trim().slice(0,8);if(!v)return alert('名字不能空白');if(v===old)return;
+ const r=ROWS.find(o=>o.t===N(x.v.t)&&o.name===old);
+ if(r){await FB.set(FB.ref(db,'games/'+r.gid+'/players/'+r.i+'/name'),v);r.name=v;const gm=GAMES.find(g=>g.id===r.gid);if(gm&&gm.players&&gm.players[r.i])gm.players[r.i].name=v;await syncName(r,old,v)}
+ if(x.v.name===old){if(x.w==='fame'){await FB.update(FB.ref(db,'fame/'+x.k+'/'+x.id),{name:v});x.v.name=v}
+  else{const ref=FB.push(FB.ref(db,'fame/'+x.k)),row={...x.v,name:v,sn:x.v.name};await FB.set(ref,row);FAME[x.k][ref.key]=row}}
+ alert(`已改成「${v}」${r?'，遊戲紀錄也一起改了':''}。`)}
+async function fmDel(x){if(x.w==='fame'){const fv=FAME[x.k][x.id];if(fv&&fv.sn){await FB.update(FB.ref(db,'fame/'+x.k+'/'+x.id),{del:1});fv.del=1}else{await FB.remove(FB.ref(db,'fame/'+x.k+'/'+x.id));delete FAME[x.k][x.id]}}
+ else{const ref=FB.push(FB.ref(db,'fame/'+x.k)),row={...x.v,sn:x.v.name,del:1};await FB.set(ref,row);FAME[x.k][ref.key]=row}}
+function fm(){const L=fmList(),st=stale().length;
+ $('main').innerHTML=`<h2>名人堂管理</h2><p class="note" style="margin-bottom:10px">遊戲裡名人堂顯示的所有成績（包含上線前的紀錄），照分數排名。按「改名」會連遊戲紀錄、房間排行一起改；刪除後無法復原。</p>${st?`<div style="margin-bottom:10px"><button class="btn red" id="stSync">🔄 同步名人堂名字（${st} 筆）</button> <span class="note">遊戲紀錄改過名字、名人堂還是舊名字的</span></div>`:''}<div class="tw"><table><thead><tr><th class="n">名次</th><th>難度</th><th>名字</th><th>稱號</th><th class="n">分數</th><th class="n">總資產</th><th>模式</th><th>時間</th><th></th></tr></thead><tbody>${L.map((x,i)=>{const r=x.v;return`<tr><td class="n">${x.rank}</td><td>${x.k==='hard'?'困難':'普通'}</td><td>${esc(r.name)}${x.w==='snap'||r.sn?' <span class="note">上線前</span>':''}</td><td>${esc(r.title)}</td><td class="n">${N(r.score)}</td><td class="n">${fmt(r.assets)}</td><td>${esc(r.mode)}</td><td>${tw(N(r.t))}</td><td style="white-space:nowrap"><button class="btn" data-fr="${i}">改名</button> <button class="btn" data-fd="${i}">刪除</button></td></tr>`}).join('')||'<tr><td colspan="9">還沒有紀錄</td></tr>'}</tbody></table></div>`;
+ if($('stSync'))$('stSync').onclick=staleGo;
+ document.querySelectorAll('button[data-fr]').forEach(b=>b.onclick=async()=>{b.disabled=true;try{await fmRen(L[+b.dataset.fr]);fm()}catch(e){b.disabled=false;alert('改名失敗：'+(e.code||e.message))}});
+ document.querySelectorAll('button[data-fd]').forEach(b=>b.onclick=async()=>{const x=L[+b.dataset.fd];if(!confirm(`確定要把「${x.v.name}」${N(x.v.score)} 分從名人堂刪除嗎？刪除後無法復原。`))return;b.disabled=true;try{await fmDel(x);fm()}catch(e){b.disabled=false;alert('刪除失敗：'+(e.code||e.message))}})}
 /* ---------- 照片管理 ---------- */
 const okPh=s=>typeof s==='string'&&s.length<=8000&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(s);
 function ph(){const L=[];['hard','normal'].forEach(k=>Object.entries(FAME[k]).forEach(([id,v])=>{if(v&&okPh(v.photo))L.push({w:'名人堂・'+(k==='hard'?'困難':'普通'),name:v.name,t:N(v.t),photo:v.photo,path:'fame/'+k+'/'+id,kind:'f'})}));
