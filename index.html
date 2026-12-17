@@ -846,7 +846,7 @@ body.fxGray main,body.fxGray .top,body.fxGray .strip{filter:grayscale(1) brightn
 <div class="isl" id="isl" hidden role="status" aria-live="polite"><span class="dot" id="islDot"></span><span class="sm" id="islWho"></span><span class="m" id="islMoney"></span><span class="sm" id="islSt"></span></div>
 
 <div class="tip" id="tip" role="status" hidden></div>
-<div class="ver" aria-hidden="true">版本 2.70.9</div>
+<div class="ver" aria-hidden="true">版本 2.71.0</div>
 <button class="btn alt admfab ownerOnly" id="admBtn" hidden>🛠 管理員</button>
 <div class="ov" id="ovJob" hidden><div class="sheet"><div class="bd pass" id="jobBody"></div></div></div>
 <div class="ov" id="ovAdmin" hidden>
@@ -2082,7 +2082,7 @@ function endRoom(){const el=$('endFame');if(!el||!G||!G.room||G.sample||G.phase!
  el.innerHTML=rmListHTML(Object.entries(LVROWS).map(([k,v])=>({...v,me:k===FBUID})))+'<p class="save">想看歷史前 5 名，請按下面的「名人堂」。</p>'}
 function loadFame(el,first){if(el===$('endFame')){const t=el.previousElementSibling;if(G&&G.room&&!G.sample){liveOn();return endRoom()}if(t)t.textContent='名人堂・歷史前 5 名'}return loadFame0(el,first)}
 /* ===== 自動更新：打開網頁或回到報名表時，發現有新版就自動換成新版（網址不變） ===== */
-var APPVER='20261217e';
+var APPVER='20261217f';
 async function verCheck(){try{if(!$('ovStart'))return;
  const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();const v=String(j&&j.v||'');
  if(!v||v===APPVER)return;const k='mdUpd_'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');
@@ -2094,6 +2094,13 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 function rnHash(s){let h=2166136261>>>0;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)>>>0}return h}
 function rnSeed(){const sid=G&&!G.sample&&G.room&&G.room.sid;if(!sid){RNS=null;return}let a=rnHash(sid+'|'+G.day+'|'+(G.diff||'')+'|'+G.days);
  RNS=()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296}}
+/* ===== 螢幕常亮：遊戲進行中不讓手機自動變暗、鎖定（瀏覽器不支援就略過） ===== */
+var WAKE=null,WAKEB=false;
+function wakeSync(){try{if(!('wakeLock' in navigator))return;
+ const want=!!(G&&!G.sample&&G.players&&G.players.length&&G.phase!==5&&document.visibilityState==='visible');
+ if(want&&!WAKE&&!WAKEB){WAKEB=true;navigator.wakeLock.request('screen').then(l=>{WAKE=l;l.addEventListener('release',()=>{if(WAKE===l)WAKE=null})}).catch(()=>{}).finally(()=>{WAKEB=false})}
+ else if(!want&&WAKE){const l=WAKE;WAKE=null;l.release().catch(()=>{})}}catch(e){}}
+setInterval(wakeSync,3000);document.addEventListener('visibilitychange',wakeSync);
 /* ===== 大頭貼 ===== */
 var PHOTOS=(()=>{try{const a=JSON.parse(localStorage.getItem('mdPhotos')||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}})();
 function okPh(s){return typeof s==='string'&&s.length<=8000&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(s)}
