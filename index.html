@@ -362,7 +362,7 @@ details summary{cursor:pointer;font-weight:700}
 .bar{grid-template-columns:4.5em minmax(0,1fr) auto;font-size:13px}
 }
 
-#ovCover{position:fixed;inset:0;z-index:6;overflow:auto;background:radial-gradient(circle at 50% 0,#4a4757,#24232b 70%);display:flex;justify-content:center;align-items:flex-start;padding:28px 14px 40px;font-family:"Noto Sans TC",sans-serif;transition:opacity .45s}
+#ovCover{position:fixed;inset:0;z-index:6;overflow:auto;background:radial-gradient(circle at 50% 0,#4a4757,#24232b 70%);display:flex;justify-content:center;align-items:flex-start;padding:54px 14px 40px;font-family:"Noto Sans TC",sans-serif;transition:opacity .45s}
 #ovCover[hidden]{display:none}
 #ovCover.out{opacity:0;pointer-events:none}
 #ovBoard,#ovHelp{z-index:7}
@@ -410,9 +410,10 @@ details summary{cursor:pointer;font-weight:700}
 .cv2{display:flex;gap:10px}
 .cv2 button{flex:1;font-family:"Noto Sans TC",sans-serif;font-weight:700;font-size:15px;background:#fffdf6;color:#2a2a2a;border:none;border-radius:12px;padding:11px;box-shadow:0 4px 0 #99958a;cursor:pointer}
 .cvft{text-align:center;color:#9a98a6;font-size:11px;margin-top:14px}
-.cvskip{position:absolute;right:0;top:-24px;background:none;border:none;color:#9a98a6;font-size:12px;cursor:pointer}
+.cvskip{position:absolute;right:0;top:-46px;min-height:38px;padding:8px 16px;border-radius:999px;background:rgba(0,0,0,.28);border:none;color:#eeeae0;font-size:14px;font-weight:700;cursor:pointer}
 #ovCover.tear .cvr{animation:cvTear .5s ease-in forwards}
 #ovCover.skip *{animation-delay:0s!important;animation-duration:.01s!important}
+#ovCover.skip .cvskip{visibility:hidden}#ovCover.skip .cvp b{animation-duration:1s!important}#ovCover.skip .cvgo{animation-duration:1.6s!important}#ovCover.skip .cvbg svg{animation-duration:4s!important}#ovCover.skip .cvbg svg:nth-child(2n){animation-delay:-2s!important}
 @keyframes cvPrint{from{transform:translateY(-100%)}to{transform:none}}
 @keyframes cvIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 @keyframes cvStamp{from{opacity:0;transform:scale(2.4) rotate(-16deg)}to{opacity:.85;transform:scale(1) rotate(-16deg)}}
@@ -846,7 +847,7 @@ body.fxGray main,body.fxGray .top,body.fxGray .strip{filter:grayscale(1) brightn
 <div class="isl" id="isl" hidden role="status" aria-live="polite"><span class="dot" id="islDot"></span><span class="sm" id="islWho"></span><span class="m" id="islMoney"></span><span class="sm" id="islSt"></span></div>
 
 <div class="tip" id="tip" role="status" hidden></div>
-<div class="ver" aria-hidden="true">版本 2.71.2</div>
+<div class="ver" aria-hidden="true">版本 2.71.3</div>
 <button class="btn alt admfab ownerOnly" id="admBtn" hidden>🛠 管理員</button>
 <div class="ov" id="ovJob" hidden><div class="sheet"><div class="bd pass" id="jobBody"></div></div></div>
 <div class="ov" id="ovAdmin" hidden>
@@ -2082,7 +2083,7 @@ function endRoom(){const el=$('endFame');if(!el||!G||!G.room||G.sample||G.phase!
  el.innerHTML=rmListHTML(Object.entries(LVROWS).map(([k,v])=>({...v,me:k===FBUID})))+'<p class="save">想看歷史前 5 名，請按下面的「名人堂」。</p>'}
 function loadFame(el,first){if(el===$('endFame')){const t=el.previousElementSibling;if(G&&G.room&&!G.sample){liveOn();return endRoom()}if(t)t.textContent='名人堂・歷史前 5 名'}return loadFame0(el,first)}
 /* ===== 自動更新：打開網頁或回到報名表時，發現有新版就自動換成新版（網址不變） ===== */
-var APPVER='20261217h';
+var APPVER='20261217i';
 async function verCheck(){try{if(!$('ovStart'))return;
  const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();const v=String(j&&j.v||'');
  if(!v||v===APPVER)return;const k='mdUpd_'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');
