@@ -118,7 +118,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-of
 .log li{padding:6px 10px;border-radius:10px;background:color-mix(in srgb,var(--line) 45%,transparent);border-left:4px solid var(--c,var(--line))}
 .log li b{color:var(--mute);font-weight:500;margin-right:6px}
 .note{font-size:13px;color:var(--mute)}
-.ov{position:fixed;inset:0;background:rgba(28,22,17,.6);display:grid;place-items:center;padding:16px;z-index:5;overflow:auto}
+.ov{position:fixed;inset:0;background:rgba(28,22,17,.6);display:grid;place-items:start center;padding:16px;z-index:5;overflow:auto;-webkit-overflow-scrolling:touch}
+.ov>*{margin-block:auto}
 .ov[hidden]{display:none}
 .sheet{background:var(--bg);color:var(--ink);border-radius:24px;max-width:680px;width:100%;overflow:hidden;box-shadow:0 8px 0 rgba(0,0,0,.25);border:3px solid var(--ink)}
 .sheet .hd{background:var(--yolk);color:var(--yolk-ink);padding:22px 24px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;border-bottom:3px solid var(--ink)}
@@ -916,7 +917,7 @@ html.fx4on body.fx4Mono>main,html.fx4on body.fx4Mono>header.top,html.fx4on body.
 <div class="isl" id="isl" hidden role="status" aria-live="polite"><span class="dot" id="islDot"></span><span class="sm" id="islWho"></span><span class="m" id="islMoney"></span><span class="sm" id="islSt"></span></div>
 
 <div class="tip" id="tip" role="status" hidden></div>
-<div class="ver" aria-hidden="true">版本 2.72.2</div>
+<div class="ver" aria-hidden="true">版本 2.72.3</div>
 <button class="btn alt admfab ownerOnly" id="admBtn" hidden>🛠 管理員</button>
 <div class="ov" id="ovJob" hidden><div class="sheet"><div class="bd pass" id="jobBody"></div></div></div>
 <div class="ov" id="ovAdmin" hidden>
@@ -2152,7 +2153,7 @@ function endRoom(){const el=$('endFame');if(!el||!G||!G.room||G.sample||G.phase!
  el.innerHTML=rmListHTML(Object.entries(LVROWS).map(([k,v])=>({...v,me:k===FBUID})))+'<p class="save">想看歷史前 5 名，請按下面的「名人堂」。</p>'}
 function loadFame(el,first){if(el===$('endFame')){const t=el.previousElementSibling;if(G&&G.room&&!G.sample){liveOn();return endRoom()}if(t)t.textContent='名人堂・歷史前 5 名'}return loadFame0(el,first)}
 /* ===== 自動更新：打開網頁或回到報名表時，發現有新版就自動換成新版（網址不變） ===== */
-var APPVER='20261217m';
+var APPVER='20261217n';
 async function verCheck(){try{if(!$('ovStart'))return;
  const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();const v=String(j&&j.v||'');
  if(!v||v===APPVER)return;const k='mdUpd_'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');
