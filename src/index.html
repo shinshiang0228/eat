@@ -916,7 +916,7 @@ html.fx4on body.fx4Mono>main,html.fx4on body.fx4Mono>header.top,html.fx4on body.
 <div class="isl" id="isl" hidden role="status" aria-live="polite"><span class="dot" id="islDot"></span><span class="sm" id="islWho"></span><span class="m" id="islMoney"></span><span class="sm" id="islSt"></span></div>
 
 <div class="tip" id="tip" role="status" hidden></div>
-<div class="ver" aria-hidden="true">版本 2.72.0</div>
+<div class="ver" aria-hidden="true">版本 2.72.1</div>
 <button class="btn alt admfab ownerOnly" id="admBtn" hidden>🛠 管理員</button>
 <div class="ov" id="ovJob" hidden><div class="sheet"><div class="bd pass" id="jobBody"></div></div></div>
 <div class="ov" id="ovAdmin" hidden>
@@ -1672,7 +1672,7 @@ function render0(){
   $('mkHint').textContent=tr?'抽卡前可以買賣':G.phase===7?'強制平倉湊飯錢（只拿 80%）':'大家看到同一個價格';
   $('stocks').innerHTML=(G.stocks||[]).map((s,i)=>{const h=s.hist,prev=h.length>1?h[h.length-2]:s.open,d=s.price-prev;
    const q=held(p,i),cs=canSell(p,i),qs=heldS(p,i),cc=canCover(p,i);
-   return`<div class="stk"><b>${s.n}</b>${spark(s,i,p)}<span class="pr">${fmt(s.price)}</span><span class="ch ${d>0?'up':d<0?'dn':''}">${s.delisted?'📛 已下市':h.length>1?(d>0?'▲ ':'▼ ')+fmt(Math.abs(d)):'開盤價'}・一檔 ${s.tick}</span>${(()=>{const t=Math.round((s.price-s.open)/s.open*100);return`<span class="pct" style="background:${t>=0?'var(--red)':'#2d6a55'}">${t>0?'+':''}${t}%</span>`})()}
+   return`<div class="stk"><b>${s.n}</b>${spark(s,i,p)}<span class="pr">${fmt(s.price)}</span><span class="ch ${d>0?'up':d<0?'dn':''}">${s.delisted?'📛 已下市':h.length>1?(d>0?'▲ ':'▼ ')+fmt(Math.abs(d)):'開盤價'}・一檔 ${s.tick}</span>${(()=>{const t=Math.round((s.price-s.open)/s.open*100),k=Math.round((s.price-s.open)/s.tick);return`<span class="pct" style="background:${t>=0?'var(--red)':'#2d6a55'}">${t>0?'+':''}${t}%${k?`・${k>0?'漲':'跌'} ${Math.abs(k)} 檔`:''}</span>`})()}
    <div class="hold"><span>持有 ${q}${q?`・可賣 ${cs}`:''}${qs?`・空 ${qs}（可補 ${cc}）`:''}</span><span class="tb"><button class="buy" data-b="${i}" ${tr&&s.price>0&&p.money>=s.price?'':'disabled'}>買進</button><button data-s="${i}" ${sl&&!s.delisted&&(G.phase===7?q:cs)?'':'disabled'}>賣出${G.phase===7?'（80%）':''}</button><button class="shrt" data-sh="${i}" ${tr&&!s.delisted&&s.price>0&&p.money>=s.price?'':'disabled'}>放空</button><button data-cv="${i}" ${sl&&!s.delisted&&(G.phase===7?qs:cc)?'':'disabled'}>回補${G.phase===7?'（80%）':''}</button>${p.job==='analyst'?pkBtn(p,s,i):''}</span></div></div>`}).join('');
   $('stocks').querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>askQty('buy',+b.dataset.b));
   $('stocks').querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>askQty('sell',+b.dataset.s));
@@ -2152,7 +2152,7 @@ function endRoom(){const el=$('endFame');if(!el||!G||!G.room||G.sample||G.phase!
  el.innerHTML=rmListHTML(Object.entries(LVROWS).map(([k,v])=>({...v,me:k===FBUID})))+'<p class="save">想看歷史前 5 名，請按下面的「名人堂」。</p>'}
 function loadFame(el,first){if(el===$('endFame')){const t=el.previousElementSibling;if(G&&G.room&&!G.sample){liveOn();return endRoom()}if(t)t.textContent='名人堂・歷史前 5 名'}return loadFame0(el,first)}
 /* ===== 自動更新：打開網頁或回到報名表時，發現有新版就自動換成新版（網址不變） ===== */
-var APPVER='20261217k';
+var APPVER='20261217l';
 async function verCheck(){try{if(!$('ovStart'))return;
  const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();const v=String(j&&j.v||'');
  if(!v||v===APPVER)return;const k='mdUpd_'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');
