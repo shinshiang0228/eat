@@ -5,35 +5,64 @@
     "rooms": {
       "$code": {
         ".read": "auth != null",
-        ".write": "auth != null && $code.matches(/^[0-9]{4}$/) && (!data.exists() || data.child('created').val() < now - 86400000)",
+        ".write": "(auth != null && $code.matches(/^[0-9]{4}$/) && (!data.exists() || data.child('created').val() < now - 86400000)) || (!newData.exists() && auth != null && auth.token.email_verified == true && (auth.token.email == 'shinshiang0228@gmail.com' || auth.token.email == '103025a@gmail.com'))",
         ".validate": "newData.child('sid').isString() && newData.child('sid').val().length <= 30 && (newData.child('mode').val() == 'short' || newData.child('mode').val() == 'full') && (newData.child('diff').val() == 'hard' || newData.child('diff').val() == 'normal') && newData.child('host').val() == auth.uid && newData.child('created').val() == now",
-        "$other": { ".validate": "$other == 'sid' || $other == 'mode' || $other == 'diff' || $other == 'host' || $other == 'created'" }
-      }
+        "$other": {
+          ".validate": "$other == 'sid' || $other == 'mode' || $other == 'diff' || $other == 'host' || $other == 'created'"
+        }
+      },
+      ".read": "auth != null && auth.token.email_verified == true && (auth.token.email == 'shinshiang0228@gmail.com' || auth.token.email == '103025a@gmail.com')"
     },
     "roomPlayers": {
       "$sid": {
         ".read": "auth != null",
         "$uid": {
-          ".write": "auth != null && auth.uid == $uid",
+          ".write": "(auth != null && auth.uid == $uid) || (auth != null && auth.token.email_verified == true && (auth.token.email == 'shinshiang0228@gmail.com' || auth.token.email == '103025a@gmail.com'))",
           ".validate": "newData.child('name').isString() && newData.child('name').val().length <= 8 && newData.child('score').isNumber() && newData.child('day').isNumber() && newData.child('status').isString() && newData.child('status').val().length <= 4 && newData.child('t').val() == now",
-          "$f": { ".validate": "!newData.isString() || newData.val().length <= 12" }
-        }
-      }
+          "$f": {
+            ".validate": "($f == 'photo' && newData.isString() && newData.val().length <= 8000 && newData.val().beginsWith('data:image/jpeg;base64,')) || ($f != 'photo' && (!newData.isString() || newData.val().length <= 12))"
+          }
+        },
+        ".write": "!newData.exists() && auth != null && auth.token.email_verified == true && (auth.token.email == 'shinshiang0228@gmail.com' || auth.token.email == '103025a@gmail.com')"
+      },
+      ".read": "auth != null && auth.token.email_verified == true && (auth.token.email == 'shinshiang0228@gmail.com' || auth.token.email == '103025a@gmail.com')"
     },
     "fame": {
       ".read": true,
       "$diff": {
-        ".indexOn": ["score"],
+        ".indexOn": [
+          "score"
+        ],
         "$id": {
-          ".write": "auth != null && !data.exists() && ($diff == 'hard' || $diff == 'normal')",
+          ".write": "(auth != null && !data.exists() && ($diff == 'hard' || $diff == 'normal')) || (auth != null && auth.token.email_verified == true && (auth.token.email == 'shinshiang0228@gmail.com' || auth.token.email == '103025a@gmail.com'))",
           ".validate": "newData.child('name').isString() && newData.child('name').val().length <= 8 && newData.child('score').isNumber() && newData.child('score').val() <= 1000",
-          "$f": { ".validate": "!newData.isString() || newData.val().length <= 12" }
+          "$f": {
+            ".validate": "($f == 'photo' && newData.isString() && newData.val().length <= 8000 && newData.val().beginsWith('data:image/jpeg;base64,')) || ($f != 'photo' && (!newData.isString() || newData.val().length <= 12))"
+          }
         }
       }
     },
     "games": {
       "$id": {
-        ".write": "auth != null && !data.exists() && newData.child('uid').val() == auth.uid"
+        ".write": "(auth != null && !data.exists() && newData.child('uid').val() == auth.uid) || (auth != null && auth.token.email_verified == true && (auth.token.email == 'shinshiang0228@gmail.com' || auth.token.email == '103025a@gmail.com'))"
+      },
+      ".read": "auth != null && auth.token.email_verified == true && (auth.token.email == 'shinshiang0228@gmail.com' || auth.token.email == '103025a@gmail.com')",
+      ".indexOn": [
+        "t"
+      ]
+    },
+    "danmaku": {
+      ".read": "auth != null && auth.token.email_verified == true && (auth.token.email == 'shinshiang0228@gmail.com' || auth.token.email == '103025a@gmail.com')",
+      "$sid": {
+        ".read": "auth != null",
+        ".write": "!newData.exists() && auth != null && auth.token.email_verified == true && (auth.token.email == 'shinshiang0228@gmail.com' || auth.token.email == '103025a@gmail.com')",
+        "$id": {
+          ".write": "(auth != null && !data.exists() && newData.child('u').val() == auth.uid) || (!newData.exists() && auth != null && auth.token.email_verified == true && (auth.token.email == 'shinshiang0228@gmail.com' || auth.token.email == '103025a@gmail.com'))",
+          ".validate": "newData.child('t').isString() && newData.child('t').val().length <= 20 && newData.child('n').isString() && newData.child('n').val().length <= 8 && newData.child('g').isBoolean() && newData.child('ts').val() == now",
+          "$f": {
+            ".validate": "$f == 'u' || $f == 'n' || $f == 't' || $f == 'g' || $f == 'ts' || ($f == 'ph' && newData.isString() && newData.val().length <= 8000 && newData.val().beginsWith('data:image/jpeg;base64,'))"
+          }
+        }
       }
     }
   }
