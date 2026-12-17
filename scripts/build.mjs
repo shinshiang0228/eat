@@ -1,7 +1,7 @@
 // 把 src/ 裡「看得懂的原始碼」打包成網站實際用的檔案（放在專案最外層）。
 // 網頁裡的程式會被壓縮、混淆，別人下載下來也很難看懂或改。
 // 用法：npm install（第一次）→ npm run build
-import {readFile, writeFile, mkdir, copyFile, readdir} from 'node:fs/promises';
+import {readFile, writeFile, mkdir, copyFile} from 'node:fs/promises';
 import {dirname, join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import JavaScriptObfuscator from 'javascript-obfuscator';
@@ -77,10 +77,4 @@ await buildHtml('admin/index.html');
 for (const f of ['fb.js', 'firebase-config.js', 'version.json']) {
   await copyFile(join(SRC, f), join(OUT, f));
   console.log(`✓ ${f}（照原樣複製）`);
-}
-// 背景音樂（CC0 音檔）照原樣複製到 music/（說明檔 .md 不複製）
-await mkdir(join(OUT, 'music'), {recursive: true});
-for (const f of (await readdir(join(SRC, 'music'))).filter(f => !f.endsWith('.md')).sort()) {
-  await copyFile(join(SRC, 'music', f), join(OUT, 'music', f));
-  console.log(`✓ music/${f}（照原樣複製）`);
 }
