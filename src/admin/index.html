@@ -186,13 +186,13 @@ function gm(){
  <select id="fm"><option value="">全部模式</option><option>試玩版</option><option>完整版</option></select>
  <select id="fd"><option value="">全部難度</option><option>困難</option><option>普通</option></select>
  <select id="fr"><option value="">全部結果</option><option>撐完</option><option>破產出局</option><option>中途放棄</option></select>
- <button class="btn" id="xl">匯出 Excel（CSV）</button>${preTodo().length?`<button class="btn red" id="preImp">📥 匯入上線前紀錄（${preTodo().length} 場）</button>`:''}<span class="note" id="cnt"></span></div><div class="tw"><table><thead><tr>
+ <button class="btn" id="xl">匯出 Excel（CSV）</button>${preTodo().length?`<button class="btn red" id="preImp">📥 匯入上線前紀錄（${preTodo().length} 場）</button>`:''}${stale().length?`<button class="btn red" id="stSync">🔄 同步名人堂名字（${stale().length} 筆）</button>`:''}<span class="note" id="cnt"></span></div><div class="tw"><table><thead><tr>
  ${[['t','時間'],['name','名字'],['mode','模式／難度'],['room','房間'],['day','天數','n'],['assets','總資產','n'],['hunger','飢餓','n'],['happy','幸福','n'],['score','分數','n'],['res','結果']].map(([k,l,c])=>`<th data-k="${k}" class="${c||''}">${l}${GQ.sort===k?(GQ.dir<0?' ▼':' ▲'):''}</th>`).join('')}
  </tr></thead><tbody id="gb"></tbody></table></div>`;
  $('fm').value=GQ.mode;$('fd').value=GQ.diff;$('fr').value=GQ.res;
  $('q').oninput=e=>{GQ.q=e.target.value;gdraw()};$('fm').onchange=e=>{GQ.mode=e.target.value;gdraw()};$('fd').onchange=e=>{GQ.diff=e.target.value;gdraw()};$('fr').onchange=e=>{GQ.res=e.target.value;gdraw()};
  document.querySelectorAll('th[data-k]').forEach(th=>th.onclick=()=>{const k=th.dataset.k;GQ.dir=GQ.sort===k?-GQ.dir:-1;GQ.sort=k;gm()});
- $('xl').onclick=()=>csv('遊戲紀錄',gfilter(),GCOLS);if($('preImp'))$('preImp').onclick=preImport;gdraw()}
+ $('xl').onclick=()=>csv('遊戲紀錄',gfilter(),GCOLS);if($('preImp'))$('preImp').onclick=preImport;if($('stSync'))$('stSync').onclick=staleGo;gdraw()}
 function gfilter(){const q=GQ.q.trim().toLowerCase();return ROWS.filter(r=>(!q||r.name.toLowerCase().includes(q)||r.room.includes(q))&&(!GQ.mode||r.mode===GQ.mode)&&(!GQ.diff||r.diff===GQ.diff)&&(!GQ.res||r.res===GQ.res)).sort((a,b)=>{const x=a[GQ.sort],y=b[GQ.sort];return(typeof x==='number'?x-y:String(x).localeCompare(String(y),'zh-Hant'))*GQ.dir})}
 function gdraw(){const a=gfilter();$('cnt').textContent=`共 ${a.length} 筆`;
  $('gb').innerHTML=a.slice(0,500).map(r=>{const k=r.gid+'_'+r.i;return`<tr><td>${tw(r.t)}</td><td><a class="nm" data-k="${k}">${esc(r.name)}</a></td><td>${esc(r.mode)}・${esc(r.diff)}</td><td>${r.pre?'<span class="chip">上線前</span>':esc(r.room)||'—'}</td><td class="n">${r.day}/${r.days}</td><td class="n">${fmt(r.assets)}</td><td class="n">${r.hunger}</td><td class="n">${r.happy}</td><td class="n">${r.res==='破產出局'?'—':r.score}</td><td class="${r.res==='撐完'?'ok':r.res==='破產出局'?'ko':'ab'}">${r.res}</td></tr>${OPEN.has(k)?`<tr class="det"><td colspan="10">${edBar(r)}${detail(r)}</td></tr>`:''}`}).join('')||'<tr><td colspan="10">沒有符合的紀錄</td></tr>';
@@ -224,11 +224,26 @@ function edBar(r){return`<div class="edbar">${r.note?`<span class="chip">📝 �
 // 網站上線前的名人堂（跟遊戲裡的 FAME_SNAP 同一份）。後台改名／刪除時，會在 fame/ 寫一筆 sn=原本名字 的紀錄蓋過它
 const FSNAP={"hard": [{"assets": 12321, "d": "困難", "esg": 22, "happy": 9, "hunger": 10, "mode": "完整版 困難", "name": "掌心想", "pnl": 10311, "score": 65, "t": 1796969664917, "title": "永續生活家"}, {"assets": 14966, "d": "困難", "esg": 18, "happy": 8, "hunger": 10, "mode": "完整版 困難", "name": "學士班扛霸子", "pnl": 4946, "score": 65, "t": 1796969664917, "title": "永續生活家"}, {"assets": 3970, "d": "困難", "esg": 20, "happy": 10, "hunger": 10, "mode": "完整版 困難", "name": "打倒陳琮穎", "pnl": 1680, "score": 47, "t": 1796969664917, "title": "永續生活家"}, {"assets": 2630, "d": "困難", "esg": 8, "happy": 10, "hunger": 10, "mode": "試玩版 困難", "name": "玩家 4", "pnl": 0, "score": 33, "t": 1796965008287, "title": "永續生活家"}, {"assets": 2220, "d": "困難", "esg": 6, "happy": 8, "hunger": 10, "mode": "試玩版 困難", "name": "玩家 2", "pnl": 0, "score": 28, "t": 1796965008287, "title": "永續生活家"}], "normal": [{"assets": 5761, "d": "普通", "esg": 4, "happy": 10, "hunger": 10, "mode": "試玩版 普通", "name": "張鑫祥", "pnl": 2111, "score": 35, "t": 1796970665689, "title": "理財生活家"}, {"assets": 4319, "d": "普通", "esg": 6, "happy": 6, "hunger": 9, "mode": "試玩版 普通", "name": "學士班官方應援", "pnl": 344, "score": 29, "t": 1796970665689, "title": "永續生活家"}]};
 // 找出這筆遊戲紀錄對應的名人堂和房間資料（用「同一場的時間 + 名字」對）
-function links(r,name){const L=[],ovr=new Set();
- ['hard','normal'].forEach(k=>Object.entries(FAME[k]||{}).forEach(([id,v])=>{if(!v)return;if(v.sn)ovr.add(k+'|'+N(v.t)+'|'+v.sn);if(!v.del&&N(v.t)===r.t&&v.name===name)L.push({w:'fame',k,id,v})}));
- ['hard','normal'].forEach(k=>(FSNAP[k]||[]).forEach(v=>{if(N(v.t)===r.t&&v.name===name&&!ovr.has(k+'|'+N(v.t)+'|'+v.name))L.push({w:'snap',k,v})}));
- const rm=ROOMS[r.room];if(r.room&&rm&&rm.sid&&N(rm.created)<=r.t+6e4)Object.entries(RP[rm.sid]||{}).forEach(([uid,v])=>{if(v&&v.name===name)L.push({w:'room',sid:rm.sid,uid,v})});
+function links(r,name){const L=[],ovr=new Set(),fz=[];
+ ['hard','normal'].forEach(k=>Object.entries(FAME[k]||{}).forEach(([id,v])=>{if(v&&v.sn)ovr.add(k+'|'+N(v.t)+'|'+v.sn)}));
+ ['hard','normal'].forEach(k=>Object.entries(FAME[k]||{}).forEach(([id,v])=>{if(v&&!v.del&&N(v.t)===r.t)fz.push({w:'fame',k,id,v})}));
+ ['hard','normal'].forEach(k=>(FSNAP[k]||[]).forEach(v=>{if(N(v.t)===r.t&&!ovr.has(k+'|'+N(v.t)+'|'+v.name))fz.push({w:'snap',k,v})}));
+ let F=fz.filter(x=>x.v.name===name);
+ if(!F.length){const same=fz.filter(x=>N(x.v.score)===r.score&&N(x.v.assets)===r.assets);if(same.length===1&&!ROWS.some(o=>o!==r&&o.t===r.t&&o.name===same[0].v.name))F=same}
+ L.push(...F);const rn=F.length?F[0].v.name:name;
+ const rm=ROOMS[r.room];if(r.room&&rm&&rm.sid&&N(rm.created)<=r.t+6e4)Object.entries(RP[rm.sid]||{}).forEach(([uid,v])=>{if(v&&(v.name===name||v.name===rn))L.push({w:'room',sid:rm.sid,uid,v})});
  return L}
+// 以前改過名字、名人堂還是舊名字的
+function stale(){const out=[];ROWS.forEach(r=>{if(r.res!=='撐完')return;links(r,r.name).forEach(x=>{if(x.v.name!==r.name)out.push({r,x})})});return out}
+async function staleGo(){const S=stale();if(!S.length)return;
+ if(!confirm('要把下面這些名人堂／房間的名字，改成跟遊戲紀錄一樣嗎？\n\n'+S.map(o=>`${o.x.v.name} → ${o.r.name}（${o.x.w==='room'?'房間排行':'名人堂'}）`).join('\n')))return;
+ const b=$('stSync');if(b){b.disabled=true;b.textContent='同步中⋯'}let n=0;
+ try{for(const o of S){const x=o.x,nw=o.r.name;
+   if(x.w==='fame'){await FB.update(FB.ref(db,'fame/'+x.k+'/'+x.id),{name:nw});x.v.name=nw}
+   else if(x.w==='snap'){const ref=FB.push(FB.ref(db,'fame/'+x.k)),row={...x.v,name:nw,sn:x.v.name};await FB.set(ref,row);FAME[x.k][ref.key]=row}
+   else{await FB.update(FB.ref(db,'roomPlayers/'+x.sid+'/'+x.uid),{name:nw,t:FB.serverTimestamp()});x.v.name=nw}n++}
+  alert(`完成：同步了 ${n} 筆名字。`)}catch(e){alert(`同步到一半失敗（完成 ${n} 筆）：`+(e.code||e.message))}
+ gm()}
 async function syncName(r,old,nw){const L=links(r,old);let f=0,m=0;
  for(const x of L){
   if(x.w==='fame'){await FB.update(FB.ref(db,'fame/'+x.k+'/'+x.id),{name:nw});x.v.name=nw;f++}
