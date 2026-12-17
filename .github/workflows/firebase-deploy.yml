@@ -1,0 +1,31 @@
+# main 有更新時，自動把網站放到 Firebase Hosting（https://shinshiang-70e87.web.app）。
+# 要先由專案擁有者在 GitHub 設定 FIREBASE_SERVICE_ACCOUNT 這個 secret，沒設定就自動跳過。
+name: 部署到 Firebase Hosting
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      HAS_KEY: ${{ secrets.FIREBASE_SERVICE_ACCOUNT != '' }}
+    steps:
+      - uses: actions/checkout@v4
+        if: env.HAS_KEY == 'true'
+      - uses: actions/setup-node@v4
+        if: env.HAS_KEY == 'true'
+        with:
+          node-version: 22
+      - run: npm ci && npm run build
+        if: env.HAS_KEY == 'true'
+      - uses: FirebaseExtended/action-hosting-deploy@v0
+        if: env.HAS_KEY == 'true'
+        with:
+          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          projectId: shinshiang-70e87
+          channelId: live
+      - name: 還沒設定 Firebase 金鑰
+        if: env.HAS_KEY != 'true'
+        run: echo "還沒設定 FIREBASE_SERVICE_ACCOUNT，這次先不部署。"

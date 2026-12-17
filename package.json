@@ -1,0 +1,13 @@
+{
+  "name": "eat",
+  "private": true,
+  "description": "月底了⋯我要吃飯：改 src/ 裡的檔案，再執行 npm run build 產生網站用的檔案",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs"
+  },
+  "devDependencies": {
+    "html-minifier-terser": "7.2.0",
+    "javascript-obfuscator": "5.12.1"
+  }
+}
