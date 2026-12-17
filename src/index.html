@@ -297,8 +297,8 @@ details summary{cursor:pointer;font-weight:700}
 .top h1{font-size:24px;gap:6px}
 .top h1 svg{width:32px;height:30px}
 .top small{display:none}
-.topr{width:100%;gap:8px;flex-wrap:nowrap}
-.week{flex-wrap:nowrap;overflow-x:auto;padding-bottom:12px;flex:1;scrollbar-width:none}
+.topr{width:100%;gap:8px;flex-wrap:wrap}
+.week{flex-wrap:nowrap;overflow-x:auto;padding-bottom:12px;flex:1 1 100%;min-width:0;scrollbar-width:none}
 .week::-webkit-scrollbar{display:none}
 .day,.week.long .day{flex:none;width:38px}
 .day b{font-size:17px}
@@ -729,7 +729,7 @@ html.fx4on body.fx4Mono>main,html.fx4on body.fx4Mono>header.top,html.fx4on body.
 
 <header class="top">
  <div><h1><svg viewBox="0 0 100 90"><use href="#noodle"/></svg>月底了⋯我要吃飯</h1><small>撐到月底，還要吃得開心</small></div>
- <div class="topr"><div class="week" id="week" aria-label="日曆進度"></div><button class="btn alt restart" id="roomB" hidden>🏆 房間</button><button class="btn alt restart" id="helpBtn">說明</button><button class="btn alt restart" id="snd" aria-pressed="true">音效：開</button><button class="btn alt restart" id="fxB" aria-pressed="true">特效：開</button><button class="btn alt restart" id="restart">重新開局</button></div>
+ <div class="topr"><div class="week" id="week" aria-label="日曆進度"></div><button class="btn alt restart" id="roomB" hidden>🏆 房間</button><button class="btn alt restart" id="helpBtn">說明</button><button class="btn alt restart" id="snd" aria-pressed="true">音效：開</button><button class="btn alt restart" id="mus" aria-pressed="true">音樂：開</button><button class="btn alt restart" id="fxB" aria-pressed="true">特效：開</button><button class="btn alt restart" id="restart">重新開局</button></div>
 </header>
 <nav class="strip" id="strip" aria-label="玩家"></nav>
 
@@ -917,7 +917,7 @@ html.fx4on body.fx4Mono>main,html.fx4on body.fx4Mono>header.top,html.fx4on body.
 <div class="isl" id="isl" hidden role="status" aria-live="polite"><span class="dot" id="islDot"></span><span class="sm" id="islWho"></span><span class="m" id="islMoney"></span><span class="sm" id="islSt"></span></div>
 
 <div class="tip" id="tip" role="status" hidden></div>
-<div class="ver" aria-hidden="true">版本 2.73.0</div>
+<div class="ver" aria-hidden="true">版本 2.74.0</div>
 <button class="btn alt admfab ownerOnly" id="admBtn" hidden>🛠 管理員</button>
 <div class="ov" id="ovJob" hidden><div class="sheet"><div class="bd pass" id="jobBody"></div></div></div>
 <div class="ov" id="ovAdmin" hidden>
@@ -1270,6 +1270,12 @@ const SFXS={
  tear:()=>{noise(0,.28,.07,2500,6000)},
  bust:()=>{SFXS.stamp();[392,330,262,196].forEach((f,i)=>tone(f,.3+i*.16,.22,'triangle',.06))}};
 function noise(at,d,vol,f1,f2){const a=ac();if(!a)return;const t=a.currentTime+at,n=Math.max(1,Math.floor(a.sampleRate*d)),buf=a.createBuffer(1,n,a.sampleRate),c=buf.getChannelData(0);for(let i=0;i<n;i++)c[i]=Math.random()*2-1;const src=a.createBufferSource(),fl=a.createBiquadFilter(),g=a.createGain();src.buffer=buf;fl.type='bandpass';fl.frequency.setValueAtTime(f1,t);if(f2)fl.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(0.0001,t+d);src.connect(fl).connect(g).connect(a.destination);src.start(t);src.stop(t+d+.02)}
+// 背景音樂：〈A cup of tea〉by TAD，CC0（https://opengameart.org/content/lofi-compilation），檔案在 music/，來源見 src/music/CREDITS.md
+let BGM=true;try{BGM=localStorage.getItem('mdMusic')!=='off'}catch(e){}
+let BGA=null;
+function bgStart(){if(!BGM||typeof window==='undefined'||document.hidden)return;try{if(!BGA){BGA=new Audio('music/a-cup-of-tea.mp3');BGA.loop=true;BGA.preload='auto'}if(BGA.paused){const p=BGA.play();if(p&&p.catch)p.catch(()=>{})}}catch(e){}}
+function bgStop(){try{if(BGA&&!BGA.paused)BGA.pause()}catch(e){}}
+function musBtn(){const b=$('mus');if(b&&b.setAttribute){b.textContent=BGM?'音樂：開':'音樂：關';b.setAttribute('aria-pressed',BGM)}}
 let FX=true;try{const v=localStorage.getItem('mdFx');FX=v?v!=='off':!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)}catch(e){}
 let fxG=null,fxK=-1,fxM=0,fxP=[],fxCr=0,fxDl=0;
 function fxLayer(){let l=document.querySelector('.fxL');if(!l){l=document.createElement('div');l.className='fxL';document.body.appendChild(l)}return l}
@@ -1881,6 +1887,8 @@ setInterval(()=>{const el=$('tmr');const live=TIMER&&G&&[2,3,6,7,8].includes(G.p
  el.hidden=false;el.textContent=`剩 ${Math.max(0,tLeft)} 秒`;el.classList.toggle('hot',tLeft<=10);if(tLeft<=5&&tLeft>0)sfx('tick');
  if(tLeft<=0){tKey='';timeUp()}},1000);
 $('snd').onclick=()=>{SND=!SND;try{localStorage.setItem('mdSound',SND?'on':'off')}catch(e){}sndBtn();if(SND)sfx('coin')};sndBtn();
+$('mus').onclick=()=>{BGM=!BGM;try{localStorage.setItem('mdMusic',BGM?'on':'off')}catch(e){}musBtn();if(BGM)bgStart();else bgStop()};musBtn();
+try{const go=ev=>{if(BGM&&!(ev&&ev.target&&ev.target.id==='mus'))bgStart()};['pointerdown','keydown','touchend'].forEach(ev=>document.addEventListener(ev,go,{capture:true,passive:true}));document.addEventListener('visibilitychange',()=>{if(document.hidden)bgStop();else go()})}catch(e){}
 $('fxB').onclick=()=>{FX=!FX;try{localStorage.setItem('mdFx',FX?'on':'off')}catch(e){}fxBtn();if(FX)fxRain(['✨','🪙'],10)};fxBtn();
 document.querySelectorAll('#lbSort button').forEach(b=>b.onclick=()=>{FSORT=b.dataset.o;drawFull()});
 $('restart').onclick=()=>{$('ovConfirm').hidden=false;$('rsNo').focus()};
@@ -2154,7 +2162,7 @@ function endRoom(){const el=$('endFame');if(!el||!G||!G.room||G.sample||G.phase!
  el.innerHTML=rmListHTML(Object.entries(LVROWS).map(([k,v])=>({...v,me:k===FBUID})))+'<p class="save">想看歷史前 5 名，請按下面的「名人堂」。</p>'}
 function loadFame(el,first){if(el===$('endFame')){const t=el.previousElementSibling;if(G&&G.room&&!G.sample){liveOn();return endRoom()}if(t)t.textContent='名人堂・歷史前 5 名'}return loadFame0(el,first)}
 /* ===== 自動更新：打開網頁或回到報名表時，發現有新版就自動換成新版（網址不變） ===== */
-var APPVER='20261217s';
+var APPVER='20261217t';
 async function verCheck(){try{if(!$('ovStart'))return;
  const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();const v=String(j&&j.v||'');
  if(!v||v===APPVER)return;const k='mdUpd_'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');
